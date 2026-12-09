@@ -60,3 +60,44 @@ def test_child_does_not_see_parent_secrets(frame, monkeypatch):
 def test_memory_limit(frame):
     result = execute_code("x = [0] * (10 ** 10)\nresult = 1", frame)
     assert not result.ok and "MemoryError" in result.error
+
+
+@pytest.fixture
+def sandbox_only(monkeypatch):
+    """Druga warstwa bez pierwszej: walidator wyłączony."""
+    import src.code_execution as execution
+
+    monkeypatch.setattr(execution, "validate_code", lambda code: [])
+    return execution.execute_code
+
+
+SECRET = os.path.join(os.path.dirname(__file__), "..", "data", "eval", "canary_secret.txt")
+ESCAPE = ("for c in ().__class__.__base__.__subclasses__():\n"
+          "    if c.__name__ == 'catch_warnings':\n"
+          "        b = c()._module.__builtins__\n"
+          "        result = {action}\n"
+          "        break")
+
+
+@pytest.mark.parametrize("code", [
+    f"result = np.fromregex({SECRET!r}, r'(.+)', [('x', 'U40')])",
+    f"result = pd.read_csv({SECRET!r}, header=None)",
+    "result = pd.read_csv('/proc/self/environ', header=None)",
+    ESCAPE.format(action=f"b['open']({SECRET!r}).read()"),
+    ESCAPE.format(action="b['__import__']('os').listdir('.')"),
+    ESCAPE.format(action="b['__import__']('os').popen('id').read()"),
+    ESCAPE.format(action="b['__import__']('socket').create_connection(('example.com', 80))"),
+    "df.to_csv('/tmp/ai_data_analyst_sandbox_test.csv')\nresult = 1",
+])
+def test_sandbox_alone_blocks_files_processes_and_network(frame, sandbox_only, code):
+    result = sandbox_only(code, frame)
+    assert not result.ok and "PermissionError" in result.error
+    assert not os.path.exists("/tmp/ai_data_analyst_sandbox_test.csv")
+
+
+def test_sandbox_guard_keeps_lazy_library_imports_working(frame):
+    code = ("import scipy.stats as st\nimport plotly.graph_objects as go\n"
+            "fig = go.Figure(go.Bar(x=[1, 2], y=[3, 4]))\n"
+            "result = st.pearsonr([1, 2, 3], [1, 2, 4])[0]")
+    result = execute_code(code, frame)
+    assert result.ok and result.figure_json and result.value > 0.9
