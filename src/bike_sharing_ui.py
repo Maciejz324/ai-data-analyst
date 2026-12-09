@@ -42,7 +42,7 @@ def render_bike_study(data: pd.DataFrame) -> None:
         return
     result = saved[1]
     st.write(f"Rekordy: {result.metadata['rows']} · Brakujące pola: {result.metadata['missing_cells']} · Brakujące godziny w zakresie: {result.metadata['missing_hours_in_span']}")
-    eda, regression, clustering, pca = st.tabs(["EDA Bike Sharing", "Regresja chronologiczna", "Klastery pogody", "PCA i porównanie klastrów"])
+    eda, regression, clustering, pca = st.tabs(["EDA Bike Sharing", "Regresja chronologiczna", "Klastry pogody", "PCA i porównanie klastrów"])
     with eda:
         st.caption("Kody sezonu i pogody pochodzą z UCI. Korelacje i różnice średnich opisują związki, nie przyczynowość. Odstające nie są automatycznie usuwane.")
         for name, label in [("schema_missing", "Typy i braki danych"), ("descriptive_statistics", "Statystyki opisowe"), ("iqr_outliers", "Wartości odstające — IQR")]:

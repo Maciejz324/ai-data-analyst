@@ -17,6 +17,19 @@ from src.visualizations import VisualizationError, bar_chart, correlation_matrix
 SAMPLE_PATH = Path(__file__).parent / "data" / "sample_students.csv"
 
 
+CHART_CAPTIONS = {
+    "Histogram": "Histogram pokazuje rozkład wartości jednej kolumny liczbowej.",
+    "Wykres punktowy": "Wykres punktowy pokazuje zależność między dwiema kolumnami liczbowymi.",
+    "Wykres słupkowy": "Wykres słupkowy pokazuje liczebność lub średnią według kategorii (do 50 kategorii).",
+    "Macierz korelacji": "Macierz korelacji pokazuje współczynniki Pearsona dla wybranych kolumn liczbowych.",
+}
+
+
+def identifiers_last(df, columns: list[str]) -> list[str]:
+    """Kolumny o samych unikalnych wartościach (identyfikatory) trafiają na koniec listy wyboru."""
+    return sorted(columns, key=lambda name: len(df) > 1 and df[name].nunique(dropna=True) == len(df))
+
+
 def select_sample() -> None:
     st.session_state["source_type"] = "Dane przykładowe"
 
@@ -130,9 +143,9 @@ with stats_tab:
 
 with charts_tab:
     st.subheader("Wizualizacje")
-    numeric_columns = numeric_data(df).columns.tolist()
-    chart = st.selectbox("Typ wykresu", ["Histogram", "Wykres punktowy", "Wykres słupkowy", "Macierz korelacji"])
-    st.caption("Wykresy pomijają brakujące i nieskończone wartości. Wykres słupkowy pokazuje liczebność lub średnią według kategorii.")
+    numeric_columns = identifiers_last(df, numeric_data(df).columns.tolist())
+    chart = st.selectbox("Typ wykresu", list(CHART_CAPTIONS))
+    st.caption(CHART_CAPTIONS[chart] + " Brakujące i nieskończone wartości są pomijane.")
     fig = None
     try:
         if chart == "Histogram":
@@ -150,7 +163,8 @@ with charts_tab:
                 y = st.selectbox("Oś Y", [col for col in numeric_columns if col != x])
                 fig = scatter_plot(df, x, y)
         elif chart == "Wykres słupkowy":
-            category = st.selectbox("Kolumna kategorii", df.columns.tolist())
+            category = st.selectbox("Kolumna kategorii", sorted(
+                identifiers_last(df, df.columns.tolist()), key=lambda name: df[name].nunique() > 50))
             aggregation = st.radio("Agregacja", ["Liczebność", "Średnia"], horizontal=True)
             if aggregation == "Średnia" and not numeric_columns:
                 st.info("Średnia wymaga kolumny numerycznej.")

@@ -86,10 +86,10 @@ def _cleaning(state: dict) -> None:
                 st.write(item)
     left, right = st.columns(2)
     with left:
-        st.write("Oryginalne dane — pierwsze 20 wierszy")
+        st.write(f"Oryginalne dane — pierwsze {min(20, len(state['original']))} z {len(state['original'])} wierszy")
         st.dataframe(state["original"].head(20), use_container_width=True)
     with right:
-        st.write("Po transformacjach — pierwsze 20 wierszy")
+        st.write(f"Po transformacjach — pierwsze {min(20, len(current))} z {len(current)} wierszy")
         st.dataframe(current.head(20), use_container_width=True)
     st.write("Brakujące wartości w kopii roboczej")
     st.dataframe(column_information(current).rename(columns={
