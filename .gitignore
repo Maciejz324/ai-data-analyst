@@ -225,3 +225,6 @@ __marimo__/
 /experiments/bike_sharing/results/tables/pca_scores.csv
 /experiments/bike_sharing/results/tables/cluster_labels_original.csv
 /experiments/bike_sharing/results/tables/cluster_labels_pca.csv
+
+# Ewaluacja promptów: przebieg bez API nie trafia do repozytorium
+/experiments/prompt_eval/results/dry-run/

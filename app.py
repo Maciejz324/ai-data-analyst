@@ -7,6 +7,7 @@ import streamlit as st
 
 from src.advanced_ui import render_advanced_analysis
 from src.analysis_validation import AnalysisError
+from src.assistant_ui import render_assistant
 from src.bike_sharing_data import HOUR_PATH, download_bike_sharing, load_bike_sharing
 from src.bike_sharing_ui import render_bike_study
 from src.data_analysis import column_information, descriptive_statistics, numeric_data, pearson_correlation
@@ -22,8 +23,8 @@ def select_sample() -> None:
 
 st.set_page_config(page_title="AI Data Analyst", page_icon="📊", layout="wide")
 st.title("AI Data Analyst")
-st.write("Poznaj swoje dane: wczytaj CSV, sprawdź statystyki i odkrywaj zależności na wykresach.")
-st.caption("Projekt akademicki · Techniki Analizy Danych · Bez integracji LLM")
+st.write("Poznaj swoje dane: wczytaj CSV, sprawdź statystyki, odkrywaj zależności na wykresach i pytaj asystenta AI.")
+st.caption("Projekt akademicki · Prompt Engineering, temat 16 · Konwersacyjny asystent analizy danych")
 
 with st.sidebar:
     st.header("Źródło danych")
@@ -35,7 +36,8 @@ with st.sidebar:
         encoding_label = st.selectbox("Kodowanie", ["Automatycznie", "UTF-8", "CP1250", "CP1252"])
         decimal = st.selectbox("Separator dziesiętny", [".", ","])
     st.caption("Limit: 10 MiB. CSV musi zawierać nagłówek i wiersze danych.")
-    st.info("Dane są przetwarzane w pamięci serwera aplikacji. Nie są wysyłane do zewnętrznych usług.")
+    st.info("Dane są przetwarzane w pamięci serwera aplikacji. Do zewnętrznej usługi (OpenAI) trafia wyłącznie "
+            "to, na co zgodzisz się w zakładce Asystent AI.")
 
 use_sample = source_type == "Dane przykładowe"
 use_bike = source_type == "Bike Sharing (UCI)"
@@ -89,10 +91,10 @@ sep_name = {",": "przecinek", ";": "średnik", "\t": "tabulator"}[df.attrs["sepa
 st.caption(f"Odczyt: {df.attrs['encoding']} · separator: {sep_name}")
 
 tab_names = [
-    "Podgląd i jakość danych", "Statystyki", "Wizualizacje", "Zaawansowana analiza danych",
+    "Podgląd i jakość danych", "Statystyki", "Wizualizacje", "Zaawansowana analiza danych", "Asystent AI",
 ]
 tabs = st.tabs(tab_names + (["Badanie Bike Sharing"] if use_bike else []))
-preview_tab, stats_tab, charts_tab, advanced_tab = tabs[:4]
+preview_tab, stats_tab, charts_tab, advanced_tab, assistant_tab = tabs[:5]
 with preview_tab:
     st.subheader("Podgląd danych")
     preview_count = st.slider("Liczba wierszy w podglądzie", 5, 100, 20, 5)
@@ -166,8 +168,11 @@ with charts_tab:
 with advanced_tab:
     render_advanced_analysis(df, source_name, enable_regression=not use_bike)
 
+with assistant_tab:
+    render_assistant(df, source_name)
+
 if use_bike:
-    with tabs[4]:
+    with tabs[5]:
         render_bike_study(df)
 
 if numeric_data(df).shape[1] and np.isinf(df.select_dtypes(include="number")).any().any():

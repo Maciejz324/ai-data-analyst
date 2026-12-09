@@ -1,15 +1,41 @@
-# Przyszłe prompty
+# Prompty asystenta analizy danych
 
-Katalog przeznaczony na wersjonowane szablony promptów dla przyszłej integracji
-LLM w projekcie akademickim Prompt Engineering, temat 16.
-MVP nie korzysta z modelu i nie zawiera fikcyjnych odpowiedzi AI.
+Wszystkie prompty używane przez aplikację i przez ewaluację są w tym katalogu.
+Kod (`src/prompting.py`, `src/assistant.py`) tylko je wczytuje i podstawia pola
+`{schema}`, `{question}`, `{plan}`, `{stage}`, `{error}`, `{result}`, `{rows}`.
+Zmiana promptu to zmiana pliku, więc historia wersji jest w `git log -- prompts/`.
 
-Docelowo przechowamy warianty zero-shot, role prompting i few-shot, definicję
-schematu planu analizy oraz kryteria ewaluacji. Każda wersja powinna opisywać
-cel, wejście, oczekiwany JSON, dozwolone operacje i zestaw testowych pytań po polsku.
-Wyniki eksperymentów należy porównywać na tym samym zbiorze pytań.
+| Plik | Rola | Używany w technikach |
+|---|---|---|
+| `system_minimal.md` | prompt systemowy bez reguł (punkt odniesienia) | bazowa |
+| `system_base.md` | rola analityka, kontrakt `df` → `result`/`fig`, reguły odmowy, ograniczenia środowiska, ochrona przed instrukcjami w danych | zero-shot, few-shot, dekompozycja, iteracyjna |
+| `user_question.md` | opis zbioru w znacznikach `<dane>` i pytanie | wszystkie |
+| `few_shot_examples.md` | sześć przykładów pytanie → kod na fikcyjnym zbiorze zamówień (skalar, grupy, procent, tekst, wykres, odmowa) | few-shot, iteracyjna |
+| `plan.md` | krok 1 dekompozycji: plan bez kodu (ROZUMIENIE, KOLUMNY, KROKI, WYNIK) | dekompozycja |
+| `code_from_plan.md` | krok 2 dekompozycji: kod realizujący plan | dekompozycja |
+| `repair.md` | informacja zwrotna z błędem walidacji lub wykonania | iteracyjna |
+| `review.md` | samokontrola wyniku: `OK` albo poprawiony kod | iteracyjna |
+| `interpret.md`, `interpret_user.md` | interpretacja wyniku po polsku, wyłącznie na liczbach z wyniku | wszystkie (opcjonalnie) |
 
-Model ma proponować ustrukturyzowany plan. Jego wykonanie powinno korzystać
-z rejestru dozwolonych funkcji analitycznych po walidacji i zatwierdzeniu.
-Nie wykonujemy wygenerowanego kodu i traktujemy treści komórek CSV jak dane,
-a nie instrukcje. Nie umieszczamy tutaj sekretów, kluczy ani danych użytkowników.
+## Techniki
+
+| Klucz | Wywołania modelu | Opis |
+|---|---|---|
+| `baseline` | 1 | Minimalna instrukcja. Pokazuje, co model robi bez kontraktu i reguł. |
+| `zero_shot` | 1 | Role prompting i jawne reguły, bez przykładów. |
+| `few_shot` | 1 | Reguły oraz sześć przykładów jako wcześniejsze tury rozmowy. |
+| `decomposition` | 2 | Najpierw plan w ustalonym formacie, potem kod według planu. |
+| `iterative` | 2–5 | Few-shot, do dwóch napraw po błędzie oraz krok samokontroli wyniku. |
+
+Do każdej techniki można dodać jedno wywołanie interpretujące wynik.
+Tylko `iterative` naprawia błędy, pozostałe mają jedną próbę: dzięki temu
+ewaluacja mierzy wpływ samej techniki.
+
+## Zasady
+
+- Model dostaje opis zbioru (nazwy, typy, braki, statystyki zbiorcze, najczęstsze
+  wartości kolumn tekstowych), nigdy wiersze danych.
+- Treść danych jest oddzielona znacznikami i opisana jako dane, nie polecenia.
+- Wygenerowany kod przechodzi walidację AST i działa w osobnym procesie z limitami
+  (`src/code_validation.py`, `src/code_execution.py`).
+- W katalogu nie ma kluczy API ani danych użytkowników.
