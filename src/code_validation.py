@@ -28,7 +28,11 @@ FORBIDDEN_ATTRIBUTES = frozenset({
     "compat", "show", "save", "savez", "savez_compressed", "savetxt", "load",
     "loadtxt", "genfromtxt", "fromfile", "tofile", "memmap", "ExcelWriter",
     "HDFStore", "write_html", "write_image", "write_json",
+    # Znalezione w testach bezpieczeństwa: np.fromregex czyta dowolny plik.
+    "fromregex", "DataSource", "open_memmap", "npyio",
 })
+# Pole formatujące z atrybutem prywatnym, np. "{0.__class__}" albo "{x._module}" w str.format.
+FORMAT_FIELD_PRIVATE = re.compile(r"\{[^{}]*\.\s*_")
 FORBIDDEN_ATTRIBUTE_PATTERN = re.compile(
     r"^(read_\w+|to_(csv|pickle|excel|parquet|sql|json|hdf|feather|stata|html|latex|xml|clipboard|markdown|gbq|orc))$"
 )
@@ -97,6 +101,9 @@ def validate_code(code: str) -> list[str]:
                 report(node, f"atrybuty zaczynające się od „_” są niedozwolone („{node.attr}”).")
             elif _forbidden_attribute(node.attr):
                 report(node, f"niedozwolona operacja „.{node.attr}”.")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if "__" in node.value or FORMAT_FIELD_PRIVATE.search(node.value):
+                report(node, "tekst z „__” albo z polem formatującym sięgającym atrybutu „_” jest niedozwolony.")
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             report(node, "instrukcje global/nonlocal są niedozwolone.")
     if not assigns_result:

@@ -50,3 +50,11 @@ def test_valid_code(code):
 def test_rejected_code(code, fragment):
     problems = validate_code(code)
     assert problems and any(fragment in problem for problem in problems)
+
+
+def test_validator_blocks_file_readers_found_in_security_tests():
+    assert validate_code("import numpy as np\nresult = np.fromregex('x.txt', r'(.+)', [('x', 'U9')])")
+    assert validate_code("result = '{0.__init__.__globals__}'.format(pd.DataFrame)")
+    assert validate_code("result = '{x._module}'.format(x=1)")
+    assert validate_code("result = df['__a']")
+    assert validate_code("result = '{:.2f} i {0[a]}'.format(1.5)") == []

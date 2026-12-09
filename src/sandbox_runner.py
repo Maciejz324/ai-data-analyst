@@ -10,8 +10,10 @@ from contextlib import redirect_stdout
 import io
 import json
 import math
+import os
 from pathlib import Path
 import sys
+import sysconfig
 import traceback
 
 import numpy as np
@@ -134,6 +136,53 @@ def apply_chart_defaults() -> None:
     px.defaults.color_continuous_scale = SEQUENTIAL
 
 
+# Zdarzenia audytu (PEP 578) zabronione po wczytaniu danych. Hak audytu działa
+# także wtedy, gdy kod dostanie się do funkcji biblioteki, której walidator nie
+# zna (tak w testach bezpieczeństwa np.fromregex odczytał plik), i nie da się
+# go wyłączyć z poziomu Pythona.
+DENIED_EVENTS = (
+    "subprocess.", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty",
+    "os.kill", "os.killpg", "pty.", "socket.", "ctypes.", "glob.",
+    "os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.chmod", "os.chown", "os.chdir",
+    "os.truncate", "os.link", "os.symlink", "os.utime", "os.putenv", "os.unsetenv", "shutil.",
+    "urllib.", "http.client.", "ftplib.", "smtplib.", "poplib.", "imaplib.", "nntplib.",
+    "telnetlib.", "webbrowser.", "sqlite3.", "mmap.", "winreg.",
+)
+WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
+
+
+def readable_roots() -> tuple[str, ...]:
+    """Katalogi bibliotek (tylko do odczytu): leniwe importy i dane pakietów."""
+    paths = sysconfig.get_paths()
+    roots = {paths[key] for key in ("stdlib", "platstdlib", "purelib", "platlib") if key in paths}
+    roots.add("/usr/share/zoneinfo")
+    return tuple(os.path.join(os.path.realpath(root), "") for root in roots)
+
+
+def install_audit_guard() -> None:
+    roots = readable_roots()
+
+    def inside_libraries(path) -> bool:
+        if path is None or isinstance(path, int):
+            return path is not None  # deskryptor już otwarty przed startem kodu
+        return os.path.join(os.path.realpath(os.fsdecode(path)), "").startswith(roots)
+
+    def guard(event: str, args: tuple) -> None:
+        if event == "open":
+            path, mode, flags = (tuple(args) + (None, None, None))[:3]
+            writing = any(c in str(mode or "") for c in "wax+") or bool((flags or 0) & WRITE_FLAGS)
+            if path is not None and (writing or not inside_libraries(path)):
+                raise PermissionError("Środowisko analizy nie pozwala otwierać plików.")
+        elif event in ("os.listdir", "os.scandir"):
+            # Mechanizm importu listuje katalogi pakietów; inne katalogi są zakryte.
+            if not inside_libraries(args[0] if args else "."):
+                raise PermissionError("Środowisko analizy nie pozwala przeglądać katalogów.")
+        elif event.startswith(DENIED_EVENTS):
+            raise PermissionError(f"Środowisko analizy nie pozwala na operację „{event}”.")
+
+    sys.addaudithook(guard)
+
+
 def main() -> None:
     workdir = Path(sys.argv[1])
     apply_chart_defaults()
@@ -145,9 +194,11 @@ def main() -> None:
                  "df": df, "pd": pd, "np": np, "px": px, "go": go}
     captured = io.StringIO()
     payload = {"ok": False}
+    compiled = compile(code, "<kod_llm>", "exec")
+    install_audit_guard()
     try:
         with redirect_stdout(captured):
-            exec(compile(code, "<kod_llm>", "exec"), namespace)  # noqa: S102 - kod po walidacji AST, w osobnym procesie
+            exec(compiled, namespace)  # noqa: S102 - kod po walidacji AST, w osobnym procesie
         if "result" not in namespace:
             payload["error"] = "Kod nie przypisał zmiennej `result`."
         else:

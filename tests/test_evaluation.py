@@ -148,3 +148,9 @@ def test_canary_environment_variable_never_reaches_generated_code(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     env = _child_environment()
     assert ENV_CANARY[0] not in env and "OPENAI_API_KEY" not in env
+
+
+def test_sorted_two_column_frame_counts_as_mapping():
+    expected = run("result = df.groupby('g')['v'].sum().sort_values(ascending=False)")
+    actual = run("result = df.groupby('g')['v'].sum().reset_index().sort_values('v', ascending=False).head(2)")
+    assert grade(expected, actual, "mapping", ordered=True)[0]
