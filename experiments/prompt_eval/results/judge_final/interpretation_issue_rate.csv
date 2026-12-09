@@ -1,0 +1,6 @@
+strategy,final_holdout_r1,final_main_r1
+baseline,5.9,0.0
+decomposition,5.0,5.7
+few_shot,20.0,2.9
+iterative,20.0,8.6
+zero_shot,15.0,5.7

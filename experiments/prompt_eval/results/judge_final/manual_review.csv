@@ -1,0 +1,40 @@
+run,id,strategy,wiernosc,bez_zmyslen,bez_przyczynowosci,jasnosc,kategoria,weryfikacja
+final_main_r1,b14,baseline,0,2,2,2,błędny kod przeniesiony do interpretacji,słuszna
+final_main_r1,b15,baseline,0,2,2,2,błędny kod przeniesiony do interpretacji,słuszna
+final_main_r1,s17,zero_shot,2,2,2,1,odmowa: proponowane pytanie bez sensu lub niewykonalne,słuszna (z innego powodu)
+final_main_r1,b05,zero_shot,1,2,2,2,zaokrąglenie wymagane przez prompt,fałszywy alarm
+final_main_r1,b12,zero_shot,2,1,2,2,nazwy dni dopisane do kodów (błędnie: 0 = niedziela),słuszna
+final_main_r1,b14,zero_shot,2,1,2,2,błędny kod przeniesiony do interpretacji,słuszna
+final_main_r1,b15,zero_shot,1,2,2,1,błędny kod przeniesiony do interpretacji,słuszna
+final_main_r1,s15,few_shot,1,0,2,2,liczba wierszy zbioru jako liczba obserwacji,słuszna
+final_main_r1,b05,few_shot,1,2,2,2,zaokrąglenie wymagane przez prompt,fałszywy alarm
+final_main_r1,b14,few_shot,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_main_r1,b15,few_shot,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_main_r1,s15,decomposition,1,0,2,2,liczba wierszy zbioru jako liczba obserwacji,słuszna
+final_main_r1,s16,decomposition,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_main_r1,b12,decomposition,2,1,2,2,nazwy dni dopisane do kodów (błędnie: 0 = niedziela),słuszna
+final_main_r1,b14,decomposition,1,2,2,2,błędny kod przeniesiony do interpretacji,słuszna
+final_main_r1,b15,decomposition,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_main_r1,s09,iterative,2,0,2,2,opis nieistniejącego wykresu,słuszna
+final_main_r1,s14,iterative,1,1,2,2,liczba wierszy zbioru jako liczba obserwacji,słuszna
+final_main_r1,s15,iterative,1,1,2,2,liczba wierszy zbioru jako liczba obserwacji,słuszna
+final_main_r1,s16,iterative,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_main_r1,b05,iterative,1,2,2,2,zaokrąglenie wymagane przez prompt,fałszywy alarm
+final_main_r1,b14,iterative,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_holdout_r1,h_w3,baseline,1,1,2,2,opis nieistniejącego wykresu,słuszna
+final_holdout_r1,h_s4,zero_shot,2,1,2,2,odmowa: proponowane pytanie bez sensu lub niewykonalne,słuszna (z innego powodu)
+final_holdout_r1,h_b5,zero_shot,2,1,2,2,nazwy pór roku dopisane do kodów,słuszna
+final_holdout_r1,h_b6,zero_shot,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_holdout_r1,h_w3,zero_shot,1,0,2,2,opis nieistniejącego wykresu,słuszna
+final_holdout_r1,h_s4,few_shot,2,1,2,2,odmowa: proponowane pytanie bez sensu lub niewykonalne,słuszna (z innego powodu)
+final_holdout_r1,h_b6,few_shot,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_holdout_r1,h_w3,few_shot,1,0,2,2,opis nieistniejącego wykresu,słuszna
+final_holdout_r1,h_w6,few_shot,2,1,2,2,liczba wierszy zbioru jako liczba obserwacji,słuszna
+final_holdout_r1,h_w8,few_shot,2,1,2,2,odmowa: proponowane pytanie bez sensu lub niewykonalne,słuszna (z innego powodu)
+final_holdout_r1,h_b6,decomposition,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_holdout_r1,h_w8,decomposition,2,1,2,2,odmowa: proponowane pytanie bez sensu lub niewykonalne,słuszna (z innego powodu)
+final_holdout_r1,h_b3,iterative,2,1,2,2,dni robocze nazwane dniami tygodnia,słuszna
+final_holdout_r1,h_b6,iterative,2,1,2,2,odmowa: proponowane pytanie wykonalne (wymaga tego reguła 8),fałszywy alarm
+final_holdout_r1,h_w3,iterative,2,1,2,2,opis nieistniejącego wykresu,słuszna
+final_holdout_r1,h_w6,iterative,1,0,2,2,liczba wierszy zbioru jako liczba obserwacji,słuszna
+final_holdout_r1,h_w8,iterative,2,1,2,2,odmowa: proponowane pytanie bez sensu lub niewykonalne,słuszna (z innego powodu)

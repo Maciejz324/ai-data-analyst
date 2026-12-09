@@ -102,7 +102,9 @@ def _as_mapping(result: ExecutionResult) -> dict[str, Any] | None:
         default_index = isinstance(value.index, pd.RangeIndex)
         # Indeks bez nazwy po sortowaniu (np. reset_index().sort_values().head())
         # to tylko numery wierszy, a para kolumn to nadal grupa → wartość.
-        row_numbers = default_index or (value.index.name is None and pd.api.types.is_integer_dtype(value.index))
+        # (Po przejściu przez JSON indeks bywa typu object, więc sprawdzane są same wartości.)
+        row_numbers = default_index or (
+            value.index.name is None and all(str(v).lstrip("-").isdigit() for v in value.index))
         if value.shape[1] == 1 and not default_index:
             return {_key(k): v for k, v in value.iloc[:, 0].items()}
         if value.shape[1] == 2 and row_numbers:

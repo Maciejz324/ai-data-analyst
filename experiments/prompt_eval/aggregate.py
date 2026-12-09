@@ -17,6 +17,18 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 
 
+def apply_corrections(frame: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Nadpisz oceny zmienione po korekcie oceniania (``replay.py --save``)."""
+    if not path.exists():
+        return frame
+    fixes = pd.read_csv(path)
+    frame = frame.copy()
+    for fix in fixes.itertuples():
+        mask = (frame["run"] == fix.run) & (frame["id"] == fix.id) & (frame["strategy"] == fix.strategy)
+        frame.loc[mask, "correct"] = bool(fix.correct_after)
+    return frame
+
+
 def load_runs(prefix: str) -> pd.DataFrame:
     paths = sorted(RESULTS.glob(f"{prefix}_r[0-9]*/results.csv"))
     if not paths:
@@ -25,6 +37,7 @@ def load_runs(prefix: str) -> pd.DataFrame:
     for number, path in enumerate(paths, start=1):
         frame = pd.read_csv(path)
         frame["repeat"] = number
+        frame["run"] = path.parent.name
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)
 
@@ -69,11 +82,16 @@ def markdown(table: pd.DataFrame, first: str = "technika") -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("prefixes", nargs="+", help="prefiksy katalogów, np. final_main (dla final_main_r1…)")
+    parser.add_argument("--corrected", action="store_true",
+                        help="uwzględnij korekty oceniania z results/aggregate/regrade_changes.csv")
     args = parser.parse_args(argv)
     out = RESULTS / "aggregate"
     out.mkdir(parents=True, exist_ok=True)
     for prefix in args.prefixes:
         frame = load_runs(prefix)
+        if args.corrected:
+            frame = apply_corrections(frame, out / "regrade_changes.csv")
+            prefix = f"{prefix}_po_korekcie"
         table = aggregate(frame)
         table.to_csv(out / f"{prefix}.csv", encoding="utf-8")
         by_category = (frame.groupby(["strategy", "category"])["correct"].mean() * 100).round(1).unstack()

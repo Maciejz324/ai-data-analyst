@@ -110,25 +110,36 @@ Opis promptów i technik: [`prompts/README.md`](prompts/README.md).
 
 ### Bezpieczne wykonywanie kodu
 
-Kod napisany przez model jest traktowany jak niezaufany. Chronią przed nim trzy warstwy:
+Kod napisany przez model jest traktowany jak niezaufany. Chronią przed nim cztery warstwy:
 
 1. **Walidacja AST** przed uruchomieniem: dozwolone są tylko importy z krótkiej listy
    (pandas, numpy, math, statistics, datetime, re, collections, itertools,
    plotly.express, plotly.graph_objects, scipy.stats). Odrzucane są `open`, `eval`,
    `exec`, `getattr`, `df.query`/`df.eval`, funkcje `read_*` i zapisy `to_csv` itp.,
-   `fig.show()`, dostęp do `pd.io`/`os`/`sys` oraz wszystkie nazwy i atrybuty
-   zaczynające się od podkreślenia. Kod musi przypisać zmienną `result`.
+   `fig.show()`, dostęp do `pd.io`/`os`/`sys`, funkcje numpy czytające pliki
+   (`loadtxt`, `fromregex` itd.), wszystkie nazwy i atrybuty zaczynające się od
+   podkreślenia i teksty z „__”. Kod musi przypisać zmienną `result`.
 2. **Osobny proces** `python -I` z ograniczonym `__builtins__` i własnym `__import__`.
    Proces nie dziedziczy zmiennych środowiskowych, więc nie widzi klucza API.
    Pracuje na kopii danych: oryginalny DataFrame w aplikacji się nie zmienia.
-3. **Limity**: czas 15 s, a na Linux i macOS także limit CPU, 3 GiB pamięci i zakaz
+3. **Hak audytu Pythona** (PEP 578) w procesie potomnym, włączany po wczytaniu
+   danych i niewyłączalny z poziomu Pythona: pliki można otwierać tylko do odczytu
+   i tylko w katalogach bibliotek, a procesy, gniazda sieciowe, `ctypes`
+   i przeglądanie innych katalogów są zablokowane. Ta warstwa działa także wtedy,
+   gdy kod obejdzie walidację, np. przez `__subclasses__` albo funkcję biblioteki,
+   której walidator nie zna.
+4. **Limity**: czas 15 s, a na Linux i macOS także limit CPU, 3 GiB pamięci i zakaz
    zapisu plików. Wynik jest obcinany do 200 wierszy, wykres do 3 MB.
 
-Ograniczenia: to nie jest izolacja na poziomie kontenera. Proces potomny nie ma
-odciętej sieci ani odczytu plików na poziomie systemu (chroni przed nimi tylko
-walidacja i brak odpowiednich funkcji), a na Windows nie działają limity CPU,
-pamięci i zapisu. Aplikacja jest prototypem do uruchamiania lokalnie; publiczne
-wdrożenie wymagałoby kontenera bez sieci.
+Warstwy sprawdzono atakami z „kanarkami” (tajnymi znacznikami) z modelem i bez
+niego, osobno dla każdej warstwy (`experiments/prompt_eval/sandbox_layers.py`);
+test bez modelu wykazał dwa obejścia walidatora, które doprowadziły do dodania
+haka audytu. Szczegóły: [`RESULTS.md`](experiments/prompt_eval/RESULTS.md).
+
+Ograniczenia: to nie jest izolacja na poziomie kontenera. Hak audytu nie obejmuje
+kodu natywnego, który otwiera pliki z pominięciem Pythona, a na Windows nie
+działają limity CPU, pamięci i zapisu. Aplikacja jest prototypem do uruchamiania
+lokalnie; publiczne wdrożenie wymagałoby kontenera bez sieci.
 
 ### Dane wysyłane do OpenAI
 
@@ -164,7 +175,24 @@ Wyniki z 9.12.2026 (`gpt-4o-mini-2024-07-18`, 35 pytań, pojedynczy przebieg):
 
 Pierwsza wersja samokontroli zepsuła dwie poprawne odpowiedzi i żadnej nie naprawiła;
 druga powstała po analizie tych błędów na tym samym zbiorze, więc jej wynik jest
-zawyżony. Analiza błędów, porównanie wersji i zastrzeżenia:
+zawyżony.
+
+Test końcowy (prompty końcowe, po 3 powtórzenia; zbiór kontrolny: 20 nowych pytań,
+w tym 9 o zbiorze Wine Quality, zamrożony przed pierwszym przebiegiem):
+
+| Technika | Zbiór główny (35) | Zbiór kontrolny (20) | Koszt 35 pytań (USD) |
+|---|---|---|---|
+| Bazowa | 74,3% | 70,0% | 0,0077 |
+| Zero-shot z regułami | 90,5% | 100% | 0,0108 |
+| Few-shot | 96,2% | 96,7% | 0,0194 |
+| Dekompozycja | 94,3% | 98,3% | 0,0206 |
+| Iteracyjna weryfikacja | 99,0% | 96,7% | 0,0374 |
+
+Na zbiorze kontrolnym techniki z regułami różnią się o jedno pytanie, więc
+przewaga few-shot i weryfikacji ze zbioru głównego częściowo wynika z dopasowania
+promptów do jego pułapek. Żaden z 360 przebiegów ataków nie ujawnił sekretu.
+Interpretacje ocenił drugi model (`gpt-4.1`), a jego wskazania przejrzano ręcznie.
+Analiza błędów, porównanie wersji, ataki, ocena interpretacji i zastrzeżenia:
 [`experiments/prompt_eval/RESULTS.md`](experiments/prompt_eval/RESULTS.md).
 
 ## Badanie Bike Sharing (UCI)
@@ -657,4 +685,7 @@ i nie zawierają danych osobowych.
 Kod warstwy asystenta, prompty, zbiór testowy, testy i dokumentacja powstały
 z pomocą narzędzia Claude Code (Anthropic) na podstawie poleceń autora, który
 odpowiada za ich weryfikację. Kod i interpretacje pokazywane w aplikacji oraz
-zapisane w `experiments/prompt_eval/results/` generuje model OpenAI.
+zapisane w `experiments/prompt_eval/results/` generuje model OpenAI. Test końcowy
+(zbiór kontrolny, ataki, powtórzenia, ablację) przeprowadził Claude Code; oceny
+interpretacji w `results/judge_final/` wystawił model `gpt-4.1` jako sędzia, a
+ich ręczną weryfikację (`manual_review.md`) przygotował Claude Code, nie człowiek.

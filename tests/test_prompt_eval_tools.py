@@ -52,3 +52,15 @@ def test_aggregate_counts_unstable_questions():
     assert table.loc["s", "poprawne_min_pct"] == pytest.approx(33.333, abs=0.01)
     assert table.loc["s", "poprawne_max_pct"] == pytest.approx(66.667, abs=0.01)
     assert list(unstable_questions(frame).index) == [("b", "s")]
+
+
+def test_apply_corrections_overrides_only_listed_answers(tmp_path):
+    from experiments.prompt_eval.aggregate import apply_corrections
+
+    frame = pd.DataFrame({"run": ["a_r1", "a_r1", "a_r2"], "id": ["q1", "q2", "q1"],
+                          "strategy": ["s", "s", "s"], "correct": [False, False, False]})
+    path = tmp_path / "fixes.csv"
+    path.write_text("run,id,strategy,correct_before,correct_after,reason\na_r1,q1,s,False,True,ok\n")
+    fixed = apply_corrections(frame, path)
+    assert fixed["correct"].tolist() == [True, False, False]
+    assert apply_corrections(frame, tmp_path / "brak.csv") is frame
