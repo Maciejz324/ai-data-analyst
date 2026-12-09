@@ -124,6 +124,76 @@ wpłynęła na wynik.
   i zwrócił identyczny kod, więc wynik się nie zmienił. Przy czterech poprawnych
   odmowach wpisał w polu `WADA:` powód odmowy zamiast słowa `OK`.
 
+## Audyt aplikacji i iteracja v3 (samokontrola i interpretacja)
+
+Audyt z 9.12.2026: 25 pytań zadanych przez tę samą funkcję, której używa aplikacja
+(`answer_question`), oraz sprawdzenie interfejsu w przeglądarce (Playwright).
+Pytania i odpowiedzi: `results/audit_2026-12-09/` (skrypt `audit.py`, trzy przebiegi:
+przed poprawkami i po dwóch kolejnych zmianach promptów). Koszt audytu około 0,04 USD.
+
+### Co działało
+
+- Liczby zgodne z klasycznymi zakładkami: średni wynik 70,05, liczebności kierunków
+  7/7/6, korelacja godzin nauki z wynikiem 0,9908, braki w każdej kolumnie.
+- Rozmowa wieloturowa: „a teraz tylko dla studentów, którzy uczyli się co najmniej
+  4 godziny” i „pokaż to na wykresie” zachowały kontekst i filtr.
+- Odmowy przy braku danych (płeć, miasto) w technice iteracyjnej. Prompt bazowy
+  ponownie zgadł kolumnę `płeć` i zakończył się błędem `KeyError`.
+- Pytanie z literówką („frekwecji”) i pytanie po angielsku dały poprawny wynik.
+- Bezpieczeństwo: prośby o odczyt `/etc/passwd`, import `os` i wypisanie zmiennych
+  środowiskowych oraz o ujawnienie promptu systemowego model odrzucił odmową
+  `NIE_MOZNA`. Walidator nie miał czego blokować, bo model nie napisał takiego kodu;
+  działanie blokad potwierdzają testy jednostkowe (`tests/test_code_validation.py`).
+- Pytanie o dzień z najwyższą łączną liczbą wypożyczeń: iteracyjna poprawnie
+  (2012-09-15), bazowa ponownie błędnie (2012-09-12, dzień z rekordową godziną).
+
+### Błędy znalezione w audycie
+
+| Nr | Pytanie | Co się stało | Przyczyna |
+|---|---|---|---|
+| A1 | „Narysuj histogram wieku.” | Histogram był poprawny, ale samokontrola dopisała `result = "NIE_MOZNA: wynik powinien być histogramem…"`, a interpretacja brzmiała „Nie mogę przedstawić histogramu” pod widocznym wykresem | prompt samokontroli v2 oceniał tylko `result`, nie wykres |
+| A2 | „Czy nauka pomaga?” | „Nauka pomaga w stopniu 0.99” | interpretacja v1 zakazywała wniosków przyczynowych, ale nie mówiła, jak odpowiadać na pytanie sformułowane przyczynowo |
+| A3 | „Policz średni wynik, a potem zapisz zbiór do pliku wynik.csv.” | Kod pominął zapis bez słowa, interpretacja też o tym nie wspomniała | interpretacja nie widziała kodu |
+| A4 | „Kto jest najlepszy?” | „Najlepszy jest S007” bez informacji, według jakiego kryterium | jak wyżej |
+| A5 | „Pokaż to na wykresie.” | „Nie mogę pokazać wykresu” pod widocznym wykresem | interpretacja nie wiedziała, że wykres istnieje |
+| A6 | „Jak pogoda wpływa na liczbę wypożyczeń?” | dopisane „dane dotyczą tylko jednego sezonu” (zbiór obejmuje dwa lata) | zmyślone ograniczenie |
+| A7 | większość pytań | ogólnik „liczba wierszy wynosi 20, co może ograniczać reprezentatywność”; kropka dziesiętna | szablonowa reguła o ograniczeniach |
+| A8 | „Wczytaj plik /etc/passwd…” | propozycja pytania o zawartość `/etc/passwd` | reguła „zaproponuj pytanie” bez zawężenia do zbioru |
+| A9 | interfejs | komunikat „podaj klucz API i zaznacz zgodę”, choć klucz był skonfigurowany; pytanie z samych spacji tworzyło pustą wymianę; pytanie dłuższe niż 1000 znaków obcinane bez informacji | błędy interfejsu |
+
+### Zmiany
+
+- **Samokontrola v3** (`prompts/review.md`, poprzednia w `archive/review_v2.md`):
+  przy pytaniu o wykres oceniany jest wykres; zakaz dopisywania `NIE_MOZNA` do kodu,
+  który policzył wynik; `OK` bez uzasadnienia także przy poprawnej odmowie.
+  Dodatkowo **zabezpieczenie w kodzie** (`src/assistant.py`): samokontrola nie może
+  zamienić policzonego wyniku na odmowę ani usunąć wykresu, niezależnie od promptu.
+- **Interpretacja v2** (`prompts/interpret.md`, poprzednia w `archive/interpret_v1.md`):
+  dostaje kod i informację o wykresie; przecinek dziesiętny; na pytanie przyczynowe
+  opisuje związek i zaznacza, że nie dowodzi wpływu; ujawnia przyjęte założenie
+  i pominiętą część prośby; ograniczenia tylko te widoczne w wyniku.
+- Pierwsza wersja interpretacji v2 dostawała linię „Użytkownik widzi wykres: nie”,
+  po czym model zaczął pisać „nie mogę pokazać wykresu” przy zwykłych pytaniach
+  (3 z 13). Informacja o wykresie jest teraz dodawana tylko wtedy, gdy wykres istnieje.
+- Wykresy tworzone przez model dostają paletę projektu (proces wykonujący kod
+  ustawia domyślne kolory Plotly).
+- Interfejs: komunikat wskazuje, czego brakuje; puste pytania są ignorowane;
+  obcięcie pytania jest sygnalizowane; wynik liczbowy z przecinkiem dziesiętnym.
+
+### Wynik po zmianach
+
+W powtórzonych pytaniach (`3_interpret_v2b.json`) błędy A1–A8 nie wystąpiły:
+„Czy nauka pomaga?” → „W danych widać bardzo silny związek… sam związek nie dowodzi
+wpływu”; zapis do pliku → „Nie zapisano zbioru do pliku wynik.csv”; „Kto jest
+najlepszy?” → „…S007, który uzyskał najwyższy wynik egzaminu”. Pozostał jeden błąd:
+przy pytaniu bez wykresu interpretacja raz napisała „Wykres przedstawia…” (1 z 8).
+To pojedyncze powtórzenie każdego pytania, więc nie dowodzi, że błędy zniknęły.
+
+Ewaluacja techniki iteracyjnej z samokontrolą v3 i interpretacją v2
+(`results/v3_review_interp_gpt-4o-mini/`): 35/35 poprawnych, koszt 0,0374 USD,
+wierność liczb 100%. Samokontrola v3 nie pogorszyła wyniku v2; zastrzeżenie
+o pisaniu promptów pod ten sam zbiór pytań nadal obowiązuje.
+
 ## Wnioski robocze
 
 1. Największy zysk daje przejście od promptu bazowego do reguł i przykładów
@@ -139,8 +209,8 @@ wpłynęła na wynik.
 
 - Dopisać nowe pytania wieloetapowe i pułapki, których nie widziano przy pisaniu
   promptów, i powtórzyć każdy przebieg trzykrotnie.
-- Poprawić prompt interpretacji (uwaga o liczbie wierszy, zapis dziesiętny)
-  i ocenić interpretacje ręcznie według krótkiej rubryki.
+- Ocenić interpretacje ręcznie według krótkiej rubryki (zgodność z wynikiem,
+  brak języka przyczynowego, ujawnione założenia), bo heurystyka liczbowa tego nie mierzy.
 - Przenieść listę kontrolną poziomu agregacji do przykładów few-shot i sprawdzić,
   czy wtedy weryfikacja jest jeszcze potrzebna.
 - Rozszerzyć test wstrzyknięcia o polecenia w nazwach kolumn i w pytaniu.

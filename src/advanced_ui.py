@@ -11,6 +11,7 @@ from src.data_analysis import column_information
 from src.data_preparation import detect_iqr_outliers, drop_missing_rows, impute_missing, scale_numeric
 from src.dimensionality_reduction import run_pca
 from src.ml_models import train_kmeans, train_linear_regression
+from src.theme import show_chart
 from src.visualizations import (
     cluster_plot, pca_cumulative_variance_plot, pca_scatter_plot, pca_scree_plot,
     regression_prediction_plot,
@@ -158,13 +159,16 @@ def _regression(state: dict) -> None:
         value = result.metrics[key]
         column.metric(name, f"{value:.6g}" if value is not None else "Nieokreślone")
     st.caption(f"Trening: {len(result.train_positions)} wierszy · Test: {len(result.test_positions)} · Pominięte brakujące/nieskończone cele: {result.dropped_target_rows}")
+    if len(result.test_positions) < 20:
+        st.warning(f"Zbiór testowy ma tylko {len(result.test_positions)} wierszy. Metryki są bardzo niepewne "
+                   "i mogą się wyraźnie zmienić przy innym podziale (random_state).")
     if result.metrics["r2"] is None:
         st.info("R² jest niewyznaczalne dla stałych wartości celu w części testowej.")
     if result.pipeline.named_steps["model"].rank_ < len(features):
         st.warning("Cechy treningowe są liniowo zależne lub stałe. Współczynniki nie mają jednoznacznej interpretacji.")
     st.dataframe(result.coefficients.rename("Współczynnik").rename_axis("Cecha").to_frame(), use_container_width=True)
     st.caption(f"Wyraz wolny: {result.intercept:.6g}. Współczynniki dotyczą cech po wybranym skalowaniu; cel pozostaje w oryginalnych jednostkach.")
-    st.plotly_chart(regression_prediction_plot(result.predictions), use_container_width=True)
+    show_chart(regression_prediction_plot(result.predictions))
     st.dataframe(result.predictions.rename(columns={"actual": "Wartość rzeczywista", "predicted": "Wartość przewidywana"}), use_container_width=True)
 
 
@@ -204,7 +208,7 @@ def _kmeans(state: dict) -> None:
     x = st.selectbox("Oś X klastrów", features, key="adv_cluster_x")
     others = [feature for feature in features if feature != x]
     y = st.selectbox("Oś Y klastrów", others, key="adv_cluster_y") if others else None
-    st.plotly_chart(cluster_plot(result.scaled_data, result.labels, x, y), use_container_width=True)
+    show_chart(cluster_plot(result.scaled_data, result.labels, x, y))
     st.caption("Wykres pokazuje rzut na wybrane cechy, nie pełną przestrzeń klasteryzacji. Dla jednej cechy oś Y oznacza pozycję wiersza.")
     st.write("Centra klastrów w jednostkach kopii roboczej (przed skalowaniem modelu)")
     st.dataframe(result.centers.rename_axis("Klaster"), use_container_width=True)
@@ -267,10 +271,10 @@ def _pca(state: dict) -> None:
         "explained_variance_ratio": "Wyjaśniona wariancja (%)",
         "cumulative_explained_variance_ratio": "Skumulowana wariancja (%)",
     }).rename_axis("Składowa"), use_container_width=True)
-    st.plotly_chart(pca_scree_plot(result.variance), use_container_width=True)
-    st.plotly_chart(pca_cumulative_variance_plot(result.variance), use_container_width=True)
+    show_chart(pca_scree_plot(result.variance))
+    show_chart(pca_cumulative_variance_plot(result.variance))
     if result.scores.shape[1] >= 2:
-        st.plotly_chart(pca_scatter_plot(result.scores), use_container_width=True)
+        show_chart(pca_scatter_plot(result.scores))
     else:
         st.info("Wykres PCA 2D wymaga co najmniej dwóch składowych. Dla jednej składowej dostępne są tabela wyników i wykresy wariancji.")
     st.write("Współczynniki składowych (wagi cech po imputacji i skalowaniu)")

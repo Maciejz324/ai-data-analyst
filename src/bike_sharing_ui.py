@@ -9,6 +9,7 @@ import streamlit as st
 
 from src.analysis_validation import AnalysisError
 from src.bike_sharing_study import StudyConfig, run_bike_study
+from src.theme import show_chart
 
 
 def render_bike_study(data: pd.DataFrame) -> None:
@@ -51,20 +52,20 @@ def render_bike_study(data: pd.DataFrame) -> None:
         names = ["demand_distribution", "demand_by_hr", "demand_by_weekday", "demand_by_season", "demand_by_weathersit", "weather_correlation"]
         names += [f"demand_vs_{feature}" for feature in config.weather_features]
         for name in names:
-            st.plotly_chart(result.figures[name], use_container_width=True)
+            show_chart(result.figures[name])
     with regression:
         st.write(f"Trening do {result.metadata['train_end']}; test od {result.metadata['test_start']}.")
         st.dataframe(result.tables["regression_metrics"], use_container_width=True)
         st.caption("Baseline to średnia cnt z treningu. Metryki dotyczą surowych predykcji, bez obcinania ujemnych wyników. To ocena ex post z pogodą zaobserwowaną w danej godzinie, nie operacyjna prognoza pogody i popytu.")
         for name in ["regression_actual_predicted", "regression_over_time", "residual_distribution", "errors_by_hour"]:
-            st.plotly_chart(result.figures[name], use_container_width=True)
+            show_chart(result.figures[name])
         st.dataframe(result.tables["errors_by_hr"], use_container_width=True)
     with clustering:
         st.write("Cechy pogodowe: " + ", ".join(config.weather_features))
         st.dataframe(result.tables["kmeans_original"], use_container_width=True)
         st.caption(f"Najwyższe silhouette wśród kandydatów: k={result.metadata['selected_k']['original']}. To nie jest dowód globalnej optymalności. cnt dołączono dopiero po grupowaniu.")
         for name in ["inertia_original", "silhouette_original", "clusters_original", "cnt_after_clustering_original"]:
-            st.plotly_chart(result.figures[name], use_container_width=True)
+            show_chart(result.figures[name])
         st.dataframe(result.tables["weather_profile_original"], use_container_width=True)
         st.dataframe(result.tables["demand_by_cluster_original"], use_container_width=True)
     with pca:
@@ -72,6 +73,6 @@ def render_bike_study(data: pd.DataFrame) -> None:
         st.dataframe(result.tables["pca_components"], use_container_width=True)
         st.caption("Wagi dotyczą standaryzowanych cech pogodowych, nie są procentami. Znak osi jest umowny. PC1/PC2 nie są ponownie skalowane przed K-Means.")
         for name in ["pca_scree", "pca_cumulative", "pca_projection", "inertia_pca", "silhouette_pca", "clusters_pca"]:
-            st.plotly_chart(result.figures[name], use_container_width=True)
+            show_chart(result.figures[name])
         st.dataframe(result.tables["clustering_comparison"], use_container_width=True)
         st.warning("Odległości zmieniają się po redukcji wymiarów. Inertia i silhouette z różnych przestrzeni nie są bezpośrednio porównywalne. ARI porównuje podziały przy tym samym k; dodatkowo oceniamy etykiety PCA przez silhouette w oryginalnej przestrzeni standaryzowanej.")

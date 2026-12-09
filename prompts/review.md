@@ -13,10 +13,12 @@ Czego nie wolno robić:
 - Nie zamieniaj odpowiedzi „NIE_MOZNA” na obliczenie z innej, tylko luźno powiązanej kolumny. Odmowę wolno cofnąć wyłącznie wtedy, gdy wskażesz w opisie zbioru kolumnę, która zawiera dokładnie te dane, o które pytano.
 - Nie dodawaj zabezpieczeń, konwersji typów, zaokrągleń ani porządków w kodzie, który daje poprawny wynik.
 - Nie upraszczaj obliczenia wieloetapowego do jednej agregacji.
+- Gdy pytanie prosi o wykres, a w wyniku jest informacja „[utworzono wykres `fig`]”, to wykres jest odpowiedzią. `result` zawiera wtedy tylko dane pomocnicze i nie musi „być wykresem”. Oceniaj, czy wykres ma właściwy typ i właściwe dane. Nigdy nie wpisuj „NIE_MOZNA” do kodu, który tworzy wykres.
+- Nie dodawaj odmowy „NIE_MOZNA” do kodu, który policzył wynik. O braku danych decyduje pierwszy krok.
 
 Odpowiedz w jednym z dwóch formatów.
 
-Gdy wynik jest poprawny, dokładnie jedno słowo:
+Gdy wynik jest poprawny albo nie potrafisz nazwać błędu, dokładnie jedno słowo (bez uzasadnienia, także przy poprawnej odmowie):
 OK
 
 Gdy znalazłeś błąd merytoryczny:

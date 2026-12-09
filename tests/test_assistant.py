@@ -39,7 +39,7 @@ def test_single_call_strategies(frame, strategy):
     assert generation[0]["content"] == load_prompt("system_minimal" if strategy == "baseline" else "system_base")
     assert "<dane>" in generation[-1]["content"] and "Jaka jest średnia kwota?" in generation[-1]["content"]
     assert (len(generation) > 2) == (strategy == "few_shot")
-    assert "20" in client.calls[1][-1]["content"]
+    assert "20" in client.calls[1][-1]["content"] and "wykres" not in client.calls[1][-1]["content"]
 
 
 def test_single_call_strategy_does_not_repair(frame):
@@ -104,3 +104,20 @@ def test_cost_estimate():
     assert estimate_cost("nieznany-model", 10, 10) is None
     with pytest.raises(LLMError):
         ScriptedClient([]).complete([])
+
+
+def test_review_cannot_turn_result_into_refusal_or_drop_chart(frame):
+    chart = "result = df['kwota']\nfig = px.histogram(df, x='kwota')"
+    client = ScriptedClient([block(chart), block("fig = px.histogram(df, x='kwota')\nresult = 'NIE_MOZNA: to nie wykres'")])
+    answer = answer_question(client, frame, "Histogram kwoty", strategy="iterative", interpret=False)
+    assert not answer.review_changed_code and answer.execution.figure_json and answer.code == chart
+    client = ScriptedClient([block(chart), block("result = df['kwota'].describe()")])
+    answer = answer_question(client, frame, "Histogram kwoty", strategy="iterative", interpret=False)
+    assert not answer.review_changed_code and answer.execution.figure_json
+
+
+def test_interpretation_gets_code_and_chart_flag(frame):
+    client = ScriptedClient([block("result = df['kwota']\nfig = px.histogram(df, x='kwota')"), "Wykres."])
+    answer_question(client, frame, "Histogram", strategy="zero_shot")
+    prompt = client.calls[1][-1]["content"]
+    assert "wyświetla się wykres" in prompt and "px.histogram" in prompt and "[utworzono wykres" not in prompt

@@ -47,6 +47,7 @@ class AssistantAnswer:
     repairs: int = 0
     first_attempt_ok: bool = False
     review_changed_code: bool = False
+    question_truncated: bool = False
     steps: list[Step] = field(default_factory=list)
 
     @property
@@ -87,8 +88,10 @@ def answer_question(
     """
     if strategy not in STRATEGIES:
         raise ValueError(f"Nieznana strategia: {strategy}")
-    question = " ".join(str(question).split())[:MAX_QUESTION_CHARS]
-    answer = AssistantAnswer(question=question, strategy=strategy, model=client.model)
+    normalized = " ".join(str(question).split())
+    question = normalized[:MAX_QUESTION_CHARS]
+    answer = AssistantAnswer(question=question, strategy=strategy, model=client.model,
+                             question_truncated=len(normalized) > MAX_QUESTION_CHARS)
     if not question:
         answer.error = "Wpisz pytanie."
         return answer
@@ -103,7 +106,9 @@ def answer_question(
             answer.interpretation = _call(client, answer, "interpretacja", [
                 {"role": "system", "content": load_prompt("interpret")},
                 {"role": "user", "content": render(
-                    "interpret_user", question=question, rows=len(df), result=answer.execution.as_text(2500))},
+                    "interpret_user", question=question, rows=len(df), code=answer.code,
+                    chart="\nPod odpowiedzią wyświetla się wykres utworzony przez ten kod." if answer.execution.figure_json else "",
+                    result=answer.execution.as_text(2500).replace("\n[utworzono wykres `fig`]", ""))},
             ], max_tokens=400).strip()
     except LLMError as exc:
         answer.error = str(exc)
@@ -165,8 +170,17 @@ def _review(client, answer, messages, df, timeout) -> None:
     if code is None or code.strip() == (answer.code or "").strip():
         return
     execution = execute_code(code, df, timeout=timeout)
+    if _is_refusal(execution) and not _is_refusal(answer.execution):
+        return  # samokontrola nie może zamienić policzonego wyniku na odmowę
+    if answer.execution.figure_json and not execution.figure_json:
+        return  # ani usunąć wykresu, o który poproszono
     if execution.ok:  # poprawka, która nie działa, nie zastępuje działającego kodu
         answer.code, answer.execution, answer.review_changed_code = code, execution, True
+
+
+def _is_refusal(execution: ExecutionResult) -> bool:
+    value = execution.value
+    return isinstance(value, str) and value.strip().upper().startswith("NIE_MOZNA")
 
 
 def _call(client, answer, name, messages, *, max_tokens: int = 900) -> str:

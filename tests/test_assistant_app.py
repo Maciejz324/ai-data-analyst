@@ -30,8 +30,11 @@ def test_question_requires_key_and_consent(monkeypatch):
     assert any("podaj klucz API" in info.value for info in app.info)
     widget(app.text_input, "assistant_api_key").set_value("sk-test").run()
     assert app.chat_input[0].disabled
+    assert any(info.value == "Aby zadać pytanie, zaznacz zgodę w ustawieniach asystenta." for info in app.info)
     widget(app.checkbox, "assistant_consent").check().run()
     assert not app.chat_input[0].disabled
+    app.chat_input[0].set_value("   ").run()
+    assert not app.exception and not app.chat_message
 
 
 def test_question_answer_and_follow_up(monkeypatch):
@@ -52,9 +55,13 @@ def test_question_answer_and_follow_up(monkeypatch):
         app.chat_input[0].set_value("A średni wiek?").run()
         assert not app.exception
         assert "**Wynik:** 21" in [m.value for m in app.markdown]
+        long_question = "Jaki jest średni wiek? " * 60
+        client.responses.extend(["```python\nresult = df['wiek'].mean()\n```", "OK", "Średni wiek to 21."])
+        app.chat_input[0].set_value(long_question).run()
+        assert any("Pytanie skrócono do 1000 znaków." in c.value for c in app.caption)
     follow_up = client.calls[3]
     assert any(m["role"] == "assistant" and "groupby('kierunek')" in m["content"] for m in follow_up)
-    assert len(app.chat_message) == 4
+    assert len(app.chat_message) == 6
     widget(app.button, "assistant_clear").click().run()
     assert not app.chat_message
 

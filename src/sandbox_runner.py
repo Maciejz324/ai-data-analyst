@@ -123,8 +123,20 @@ def figure_json(value):
     return text, None
 
 
+# Ta sama paleta co w .streamlit/config.toml; px zapisuje kolory w figurze przy jej tworzeniu.
+CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+SEQUENTIAL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+
+
+def apply_chart_defaults() -> None:
+    px.defaults.template = "simple_white"
+    px.defaults.color_discrete_sequence = CATEGORICAL
+    px.defaults.color_continuous_scale = SEQUENTIAL
+
+
 def main() -> None:
     workdir = Path(sys.argv[1])
+    apply_chart_defaults()
     df = pd.read_pickle(workdir / "df.pkl")
     code = (workdir / "code.py").read_text(encoding="utf-8")
     safe_builtins = {name: getattr(builtins, name) for name in SAFE_BUILTIN_NAMES}

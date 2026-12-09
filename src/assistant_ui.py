@@ -6,9 +6,10 @@ import pandas as pd
 import plotly.io as pio
 import streamlit as st
 
-from src.assistant import DEFAULT_STRATEGY, STRATEGIES, AssistantAnswer, answer_question
+from src.assistant import DEFAULT_STRATEGY, MAX_QUESTION_CHARS, STRATEGIES, AssistantAnswer, answer_question
 from src.llm_client import DEFAULT_MODEL, LLMClient, LLMError, OpenAIClient, estimate_cost
 from src.prompting import describe_schema
+from src.theme import show_chart
 
 EXAMPLES = "Na przykład: „Jaka jest średnia w każdej grupie?”, „Narysuj histogram kolumny…”, „A teraz tylko dla…”."
 
@@ -65,12 +66,13 @@ def render_assistant(df: pd.DataFrame, source_name: str) -> None:
 
     ready = bool(api_key) and consent
     if not ready:
-        st.info("Aby zadać pytanie, podaj klucz API i zaznacz zgodę w ustawieniach asystenta.")
+        missing = [text for text, absent in (("podaj klucz API", not api_key), ("zaznacz zgodę", not consent)) if absent]
+        st.info(f"Aby zadać pytanie, {' i '.join(missing)} w ustawieniach asystenta.")
     question = st.chat_input("Zadaj pytanie o dane. " + EXAMPLES, disabled=not ready, key="assistant_question")
     if st.button("Wyczyść rozmowę", disabled=not history, key="assistant_clear"):
         st.session_state["assistant_history"] = []
         st.rerun()
-    if not question or not ready:
+    if not ready or not question or not question.strip():
         return
     try:
         client = build_client(api_key, model.strip() or DEFAULT_MODEL)
@@ -89,6 +91,8 @@ def render_assistant(df: pd.DataFrame, source_name: str) -> None:
 def _render_answer(answer: AssistantAnswer) -> None:
     with st.chat_message("user"):
         st.write(answer.question)
+        if answer.question_truncated:
+            st.caption(f"Pytanie skrócono do {MAX_QUESTION_CHARS} znaków.")
     with st.chat_message("assistant"):
         execution = answer.execution
         if answer.error:
@@ -130,8 +134,8 @@ def _render_result(execution) -> None:
         st.json(execution.value)
     elif execution.kind == "scalar":
         value = execution.value
-        st.markdown(f"**Wynik:** {value:.6g}" if isinstance(value, float) else f"**Wynik:** {value}")
+        st.markdown(f"**Wynik:** {value:.6g}".replace(".", ",") if isinstance(value, float) else f"**Wynik:** {value}")
     if execution.figure_json:
-        st.plotly_chart(pio.from_json(execution.figure_json), use_container_width=True)
+        show_chart(pio.from_json(execution.figure_json))
     if execution.note:
         st.caption(execution.note)

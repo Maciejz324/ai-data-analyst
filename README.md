@@ -160,6 +160,7 @@ Wyniki z 9.12.2026 (`gpt-4o-mini-2024-07-18`, 35 pytań, pojedynczy przebieg):
 | Dekompozycja (plan → kod) | 94,3% | 100% | 0,0190 |
 | Iteracyjna weryfikacja, prompt samokontroli v1 | 91,4% | 100% | 0,0335 |
 | Iteracyjna weryfikacja, prompt samokontroli v2 | 100% | 100% | 0,0349 |
+| Iteracyjna weryfikacja, samokontrola v3 i interpretacja v2 (po audycie) | 100% | 100% | 0,0374 |
 
 Pierwsza wersja samokontroli zepsuła dwie poprawne odpowiedzi i żadnej nie naprawiła;
 druga powstała po analizie tych błędów na tym samym zbiorze, więc jej wynik jest
@@ -493,6 +494,7 @@ ai-data-analyst/
 │   ├── bike_sharing_ui.py
 │   ├── advanced_ui.py
 │   ├── visualizations.py
+│   ├── theme.py
 │   ├── llm_client.py
 │   ├── prompting.py
 │   ├── assistant.py
@@ -531,7 +533,7 @@ ai-data-analyst/
 │   ├── code_from_plan.md
 │   ├── repair.md
 │   ├── review.md
-│   ├── archive/review_v1.md
+│   ├── archive/ (wcześniejsze wersje promptów)
 │   ├── interpret.md
 │   └── interpret_user.md
 ├── data/

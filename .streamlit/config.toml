@@ -4,5 +4,32 @@ gatherUsageStats = false
 [server]
 maxUploadSize = 10
 
+[client]
+# Ukrywa przycisk Deploy i opcje deweloperskie w prawym górnym rogu.
+toolbarMode = "minimal"
+
 [theme]
-primaryColor = "#2563eb"
+# Minimalistyczny, jasny motyw: czarno-biały interfejs, kolor tylko w danych.
+base = "light"
+primaryColor = "#191919"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f6f5"
+textColor = "#191919"
+linkColor = "#2370cd"
+borderColor = "#e6e6e4"
+dataframeBorderColor = "#ececea"
+dataframeHeaderBackgroundColor = "#fafaf9"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "small"
+buttonRadius = "small"
+baseFontSize = 15
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2rem", "1.35rem", "1.1rem", "1rem", "0.95rem", "0.9rem"]
+codeBackgroundColor = "#f6f6f5"
+# Paleta kategorii sprawdzona walidatorem CVD (kolejność jest istotna).
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#999999", "#191919"]
+chartSequentialColors = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#1b64be", "#0f4a96"]
+
+[theme.sidebar]
+backgroundColor = "#fafaf9"

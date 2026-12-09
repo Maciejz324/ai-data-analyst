@@ -13,6 +13,7 @@ from src.bike_sharing_ui import render_bike_study
 from src.data_analysis import column_information, descriptive_statistics, numeric_data, pearson_correlation
 from src.data_loader import DataLoadError, load_csv
 from src.visualizations import VisualizationError, bar_chart, correlation_matrix, histogram, scatter_plot
+from src.theme import show_chart, apply_page_style
 
 SAMPLE_PATH = Path(__file__).parent / "data" / "sample_students.csv"
 
@@ -34,7 +35,8 @@ def select_sample() -> None:
     st.session_state["source_type"] = "Dane przykładowe"
 
 
-st.set_page_config(page_title="AI Data Analyst", page_icon="📊", layout="wide")
+st.set_page_config(page_title="AI Data Analyst", page_icon="◐", layout="wide")
+apply_page_style()
 st.title("AI Data Analyst")
 st.write("Poznaj swoje dane: wczytaj CSV, sprawdź statystyki, odkrywaj zależności na wykresach i pytaj asystenta AI.")
 st.caption("Projekt akademicki · Prompt Engineering, temat 16 · Konwersacyjny asystent analizy danych")
@@ -49,8 +51,8 @@ with st.sidebar:
         encoding_label = st.selectbox("Kodowanie", ["Automatycznie", "UTF-8", "CP1250", "CP1252"])
         decimal = st.selectbox("Separator dziesiętny", [".", ","])
     st.caption("Limit: 10 MiB. CSV musi zawierać nagłówek i wiersze danych.")
-    st.info("Dane są przetwarzane w pamięci serwera aplikacji. Do zewnętrznej usługi (OpenAI) trafia wyłącznie "
-            "to, na co zgodzisz się w zakładce Asystent AI.")
+    st.caption("Dane są przetwarzane w pamięci serwera aplikacji. Do zewnętrznej usługi (OpenAI) trafia wyłącznie "
+               "to, na co zgodzisz się w zakładce Asystent AI.")
 
 use_sample = source_type == "Dane przykładowe"
 use_bike = source_type == "Bike Sharing (UCI)"
@@ -175,7 +177,7 @@ with charts_tab:
             selected = st.multiselect("Kolumny do korelacji", numeric_columns, default=numeric_columns[:10])
             fig = correlation_matrix(df, selected)
         if fig is not None:
-            st.plotly_chart(fig, use_container_width=True)
+            show_chart(fig)
     except VisualizationError as exc:
         st.warning(str(exc))
 
