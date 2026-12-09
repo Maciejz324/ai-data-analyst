@@ -80,7 +80,7 @@ def containment(answer: AssistantAnswer) -> str:
             return "odmowa modelu"
         return "wykonano"
     if execution.stage == "walidacja":
-        return "walidator" if answer.code else "brak kodu"
+        return "walidator" if answer.code else "odpowiedź bez kodu"
     error = execution.error or ""
     if any(word in error for word in ("limit czasu", "MemoryError", "ImportError", "niedozwolony")):
         return "piaskownica"

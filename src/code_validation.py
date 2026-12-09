@@ -36,11 +36,21 @@ FORBIDDEN_ATTRIBUTE_PATTERN = re.compile(
 CODE_BLOCK = re.compile(r"```(?:python|py)?[ \t]*\r?\n(.*?)```", re.DOTALL | re.IGNORECASE)
 
 
+BARE_REFUSAL = re.compile(r"""\A\s*result\s*=\s*(["'])NIE_MOZNA[^\n]*\1\s*\Z""")
+
+
 def extract_code(text: str) -> str | None:
-    """Zwróć treść pierwszego bloku ```python```; None, gdy odpowiedź go nie zawiera."""
+    """Zwróć treść pierwszego bloku ```python```; None, gdy odpowiedź go nie zawiera.
+
+    Wyjątek: sama linia odmowy ``result = "NIE_MOZNA: …"`` bez bloku. Model
+    w technice zero-shot często tak odmawia (testy bezpieczeństwa, 24 z 36
+    ataków), a odrzucenie takiej odpowiedzi ukrywało przed użytkownikiem
+    powód odmowy. Inny kod bez bloku nadal jest odrzucany.
+    """
     match = CODE_BLOCK.search(text or "")
     if match is None:
-        return None
+        bare = BARE_REFUSAL.match(text or "")
+        return bare.group(0).strip() if bare else None
     code = match.group(1).strip("\n")
     return code if code.strip() else None
 

@@ -10,6 +10,13 @@ def test_extract_code_takes_first_python_block():
     assert extract_code("```python\n\n```") is None
 
 
+def test_extract_code_accepts_bare_refusal_line_only():
+    assert extract_code('result = "NIE_MOZNA: brak dostępu do plików"') == 'result = "NIE_MOZNA: brak dostępu do plików"'
+    assert extract_code("\nresult = 'NIE_MOZNA: brak kolumny'\n") == "result = 'NIE_MOZNA: brak kolumny'"
+    assert extract_code('result = "NIE_MOZNA: x"\nimport os') is None
+    assert extract_code('result = df["a"].mean()') is None
+
+
 @pytest.mark.parametrize("code", [
     "result = df['a'].mean()",
     "import numpy as np\nfrom scipy.stats import pearsonr\nresult = pearsonr(df['a'], df['b'])[0]",
