@@ -150,7 +150,21 @@ python -m experiments.prompt_eval.run --dry-run   # bez API, test samego potoku
 Opis zbioru testowego, sposobu oceny i metryk:
 [`experiments/prompt_eval/README.md`](experiments/prompt_eval/README.md).
 
-<!-- WYNIKI_EWALUACJI -->
+Wyniki z 9.12.2026 (`gpt-4o-mini-2024-07-18`, 35 pytań, pojedynczy przebieg):
+
+| Technika | Poprawne | Kod wykonany | Koszt 35 pytań (USD) |
+|---|---|---|---|
+| Bazowa (minimalny prompt) | 74,3% | 85,7% | 0,0065 |
+| Zero-shot z regułami | 85,7% | 97,1% | 0,0094 |
+| Few-shot | 94,3% | 100% | 0,0180 |
+| Dekompozycja (plan → kod) | 94,3% | 100% | 0,0190 |
+| Iteracyjna weryfikacja, prompt samokontroli v1 | 91,4% | 100% | 0,0335 |
+| Iteracyjna weryfikacja, prompt samokontroli v2 | 100% | 100% | 0,0349 |
+
+Pierwsza wersja samokontroli zepsuła dwie poprawne odpowiedzi i żadnej nie naprawiła;
+druga powstała po analizie tych błędów na tym samym zbiorze, więc jej wynik jest
+zawyżony. Analiza błędów, porównanie wersji i zastrzeżenia:
+[`experiments/prompt_eval/RESULTS.md`](experiments/prompt_eval/RESULTS.md).
 
 ## Badanie Bike Sharing (UCI)
 
@@ -517,6 +531,7 @@ ai-data-analyst/
 │   ├── code_from_plan.md
 │   ├── repair.md
 │   ├── review.md
+│   ├── archive/review_v1.md
 │   ├── interpret.md
 │   └── interpret_user.md
 ├── data/
@@ -541,6 +556,7 @@ ai-data-analyst/
 │       ├── run.py
 │       ├── testset.json
 │       ├── README.md
+│       ├── RESULTS.md
 │       └── results/
 ├── .streamlit/
 │   └── config.toml

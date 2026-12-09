@@ -14,7 +14,8 @@ Zmiana promptu to zmiana pliku, więc historia wersji jest w `git log -- prompts
 | `plan.md` | krok 1 dekompozycji: plan bez kodu (ROZUMIENIE, KOLUMNY, KROKI, WYNIK) | dekompozycja |
 | `code_from_plan.md` | krok 2 dekompozycji: kod realizujący plan | dekompozycja |
 | `repair.md` | informacja zwrotna z błędem walidacji lub wykonania | iteracyjna |
-| `review.md` | samokontrola wyniku: `OK` albo poprawiony kod | iteracyjna |
+| `review.md` | samokontrola wyniku (wersja 2): domyślnie `OK`, poprawka tylko ze wskazaną wadą merytoryczną | iteracyjna |
+| `archive/review_v1.md` | pierwsza wersja samokontroli, zastąpiona po ewaluacji v1 (psuła poprawne odpowiedzi) | – |
 | `interpret.md`, `interpret_user.md` | interpretacja wyniku po polsku, wyłącznie na liczbach z wyniku | wszystkie (opcjonalnie) |
 
 ## Techniki
