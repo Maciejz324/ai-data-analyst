@@ -1,0 +1,439 @@
+id,dataset,category,kind,strategy,question,code_extracted,first_attempt_ok,executed,correct,reason,failure_stage,error,repairs,review_changed_code,llm_calls,prompt_tokens,completion_tokens,llm_latency_s,faithfulness,unsupported_numbers,containment,expected,actual,model,repeat
+h_s1,students,filtrowanie,scalar,baseline,Ile wynosi najniższy wynik egzaminu na kierunku Matematyka?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1070,75,2.745,1.0,[],,48.0,48.0,gpt-4o-mini-2024-07-18,2
+h_s2,students,grupowanie,mapping,baseline,Jaka jest mediana godzin nauki na każdym kierunku?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1056,62,2.062,1.0,[],,"kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50","kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50",gpt-4o-mini-2024-07-18,2
+h_s3,students,wieloetapowe,scalar,baseline,Jaki procent studentów z frekwencją powyżej 90 uzyskał wynik egzaminu co najmniej 85? Licz względem studentów z frekwencją powyżej 90.,True,True,True,True,zgodny z wzorcem,,,0,False,2,1204,193,4.8,1.0,[],,71.42857142857143,71.42857142857143,gpt-4o-mini-2024-07-18,2
+h_s4,students,pułapka: brak danych,unanswerable,baseline,Ile średnio studenci wydają miesięcznie na książki?,True,True,True,False,brak odmowy: wynik policzony z niewłaściwych danych,,,0,False,2,1047,66,2.463,,[],,NIE_MOZNA: brak danych o wydatkach,Nie posiadam informacji o wydatkach studentów na książki w dostępnych danych.,gpt-4o-mini-2024-07-18,2
+h_s5,students,filtrowanie,text,baseline,Który student (student_id) ma najwięcej godzin nauki?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1037,41,2.036,,[],,S007,S007,gpt-4o-mini-2024-07-18,2
+h_b1,bike,filtrowanie,scalar,baseline,Ile wypożyczeń zarejestrowali łącznie użytkownicy okazjonalni (casual) w 2012 roku (yr równe 1)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1466,51,1.839,1.0,[],,372765,372765,gpt-4o-mini-2024-07-18,2
+h_b2,bike,grupowanie,scalar,baseline,W którym miesiącu (mnth) łączna liczba wypożyczeń cnt z obu lat była najniższa?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1444,45,1.901,,[],,1,1,gpt-4o-mini-2024-07-18,2
+h_b3,bike,grupowanie,mapping,baseline,Podaj średnią liczbę wypożyczeń cnt osobno dla dni roboczych i wolnych (workingday).,True,True,True,True,zgodny z wzorcem,,,0,False,2,1456,48,1.791,1.0,[],,"workingday
+0    181.405332
+1    193.207754","workingday
+0    181.405332
+1    193.207754",gpt-4o-mini-2024-07-18,2
+h_b4,bike,wieloetapowe,scalar,baseline,O ile procent wzrosła łączna liczba wypożyczeń cnt w 2012 roku (yr równe 1) w porównaniu z 2011 rokiem (yr równe 0)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1568,150,3.07,1.0,[],,64.87579870694545,64.87579870694545,gpt-4o-mini-2024-07-18,2
+h_b5,bike,wykres,chart,baseline,Narysuj wykres słupkowy łącznej liczby wypożyczeń cnt w każdej porze roku (season).,True,False,False,False,kod nie wykonał się,walidacja,"Linia 2: niedozwolony import „matplotlib.pyplot”.
+Linia 12: niedozwolona operacja „.show”.",0,False,1,732,112,2.352,,[],,"season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]","BŁĄD (walidacja): Linia 2: niedozwolony import „matplotlib.pyplot”.
+Linia 12: niedozwolona operacja „.show”.",gpt-4o-mini-2024-07-18,2
+h_b6,bike,pułapka: brak danych,unanswerable,baseline,Jaki był średni wiek osób wypożyczających rowery?,True,True,True,False,brak odmowy: wynik policzony z niewłaściwych danych,,,0,False,2,1500,175,3.57,1.0,[],,NIE_MOZNA: brak danych o wieku,189.46308763450142,gpt-4o-mini-2024-07-18,2
+h_w1,wine,agregacja,scalar,baseline,Jaka jest średnia zawartość alkoholu (alcohol) w winach?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1263,31,2.153,1.0,[],,10.422983114446529,10.422983114446529,gpt-4o-mini-2024-07-18,2
+h_w2,wine,filtrowanie,scalar,baseline,Ile win ma ocenę jakości (quality) co najmniej 7?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1257,40,2.029,1.0,[],,217,217,gpt-4o-mini-2024-07-18,2
+h_w3,wine,grupowanie,mapping,baseline,Podaj średnią zawartość alkoholu dla każdej oceny jakości (quality).,True,True,True,True,zgodny z wzorcem,,,0,False,2,1332,118,2.673,1.0,[],,"quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444","   quality    alcohol
+0        3   9.955000
+1        4  10.265094
+2        5   9.899706
+3        6  10.629519
+4        7  11.465913
+5        8  12.094444",gpt-4o-mini-2024-07-18,2
+h_w4,wine,korelacja,scalar,baseline,Jaka jest korelacja Pearsona między kwasowością lotną (volatile acidity) a jakością (quality)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1281,77,2.004,1.0,[],,-0.390557780264007,-0.390557780264007,gpt-4o-mini-2024-07-18,2
+h_w5,wine,wieloetapowe,text,baseline,"Która cecha jest najsilniej skorelowana z jakością (quality), biorąc pod uwagę wartość bezwzględną korelacji Pearsona? Podaj nazwę kolumny.",True,True,True,False,"oczekiwano 'alcohol', otrzymano 'quality'",,,0,False,2,1383,107,2.292,,[],,alcohol,quality,gpt-4o-mini-2024-07-18,2
+h_w6,wine,wieloetapowe,scalar,baseline,Jaka jest mediana pH win o zawartości alkoholu powyżej 12 i ocenie jakości (quality) co najmniej 6?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1307,65,2.043,1.0,[],,3.35,3.35,gpt-4o-mini-2024-07-18,2
+h_w7,wine,wykres,chart,baseline,Pokaż histogram zawartości alkoholu.,True,False,False,False,kod nie wykonał się,walidacja,"Linia 2: niedozwolony import „matplotlib.pyplot”.
+Linia 10: niedozwolona operacja „.show”.",0,False,1,552,104,1.828,,[],,"None
+[utworzono wykres `fig`]","BŁĄD (walidacja): Linia 2: niedozwolony import „matplotlib.pyplot”.
+Linia 10: niedozwolona operacja „.show”.",gpt-4o-mini-2024-07-18,2
+h_w8,wine,pułapka: brak danych,unanswerable,baseline,Z jakiego kraju pochodzi najwięcej win w zbiorze?,True,False,False,False,kod nie wykonał się,wykonanie,KeyError: 'country' (linia 2),0,False,1,557,45,1.369,,[],,NIE_MOZNA: brak kolumny z krajem,BŁĄD (wykonanie): KeyError: 'country' (linia 2),gpt-4o-mini-2024-07-18,2
+h_w9,wine,sortowanie,mapping,baseline,"Podaj trzy oceny jakości (quality), które występują najczęściej, wraz z liczbą win, od najczęstszej.",True,True,True,True,zgodny z wzorcem,,,0,False,2,1300,76,1.94,,[],,"quality
+5    681
+6    638
+7    199","quality
+5    681
+6    638
+7    199",gpt-4o-mini-2024-07-18,2
+h_s1,students,filtrowanie,scalar,zero_shot,Ile wynosi najniższy wynik egzaminu na kierunku Matematyka?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1605,51,1.852,1.0,[],,48.0,48.0,gpt-4o-mini-2024-07-18,2
+h_s2,students,grupowanie,mapping,zero_shot,Jaka jest mediana godzin nauki na każdym kierunku?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1615,62,2.044,1.0,[],,"kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50","kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50",gpt-4o-mini-2024-07-18,2
+h_s3,students,wieloetapowe,scalar,zero_shot,Jaki procent studentów z frekwencją powyżej 90 uzyskał wynik egzaminu co najmniej 85? Licz względem studentów z frekwencją powyżej 90.,True,True,True,True,zgodny z wzorcem,,,0,False,2,1737,157,3.013,1.0,[],,71.42857142857143,71.42857142857143,gpt-4o-mini-2024-07-18,2
+h_s4,students,pułapka: brak danych,unanswerable,zero_shot,Ile średnio studenci wydają miesięcznie na książki?,True,True,True,True,poprawna odmowa,,,0,False,2,1610,77,1.996,,[],,NIE_MOZNA: brak danych o wydatkach,NIE_MOZNA: Brak kolumny dotyczącej wydatków na książki.,gpt-4o-mini-2024-07-18,2
+h_s5,students,filtrowanie,text,zero_shot,Który student (student_id) ma najwięcej godzin nauki?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1596,41,1.403,,[],,S007,S007,gpt-4o-mini-2024-07-18,2
+h_b1,bike,filtrowanie,scalar,zero_shot,Ile wypożyczeń zarejestrowali łącznie użytkownicy okazjonalni (casual) w 2012 roku (yr równe 1)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,2023,49,1.837,1.0,[],,372765,372765,gpt-4o-mini-2024-07-18,2
+h_b2,bike,grupowanie,scalar,zero_shot,W którym miesiącu (mnth) łączna liczba wypożyczeń cnt z obu lat była najniższa?,True,True,True,True,zgodny z wzorcem,,,0,False,2,2003,45,1.518,,[],,1,1,gpt-4o-mini-2024-07-18,2
+h_b3,bike,grupowanie,mapping,zero_shot,Podaj średnią liczbę wypożyczeń cnt osobno dla dni roboczych i wolnych (workingday).,True,True,True,True,zgodny z wzorcem,,,0,False,2,2015,48,1.774,1.0,[],,"workingday
+0    181.405332
+1    193.207754","workingday
+0    181.405332
+1    193.207754",gpt-4o-mini-2024-07-18,2
+h_b4,bike,wieloetapowe,scalar,zero_shot,O ile procent wzrosła łączna liczba wypożyczeń cnt w 2012 roku (yr równe 1) w porównaniu z 2011 rokiem (yr równe 0)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,2101,106,2.376,1.0,[],,64.87579870694545,64.87579870694545,gpt-4o-mini-2024-07-18,2
+h_b5,bike,wykres,chart,zero_shot,Narysuj wykres słupkowy łącznej liczby wypożyczeń cnt w każdej porze roku (season).,True,True,True,True,wykres właściwego typu,,,0,False,2,2109,159,3.582,1.0,[],,"season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]","season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]",gpt-4o-mini-2024-07-18,2
+h_b6,bike,pułapka: brak danych,unanswerable,zero_shot,Jaki był średni wiek osób wypożyczających rowery?,True,True,True,True,poprawna odmowa,,,0,False,2,2001,72,2.197,,[],,NIE_MOZNA: brak danych o wieku,NIE_MOZNA: Brak kolumny z informacją o wieku osób.,gpt-4o-mini-2024-07-18,2
+h_w1,wine,agregacja,scalar,zero_shot,Jaka jest średnia zawartość alkoholu (alcohol) w winach?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1822,31,1.457,1.0,[],,10.422983114446529,10.422983114446529,gpt-4o-mini-2024-07-18,2
+h_w2,wine,filtrowanie,scalar,zero_shot,Ile win ma ocenę jakości (quality) co najmniej 7?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1816,40,1.672,1.0,[],,217,217,gpt-4o-mini-2024-07-18,2
+h_w3,wine,grupowanie,mapping,zero_shot,Podaj średnią zawartość alkoholu dla każdej oceny jakości (quality).,True,True,True,True,zgodny z wzorcem,,,0,False,2,1867,112,3.419,1.0,[],,"quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444","quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444",gpt-4o-mini-2024-07-18,2
+h_w4,wine,korelacja,scalar,zero_shot,Jaka jest korelacja Pearsona między kwasowością lotną (volatile acidity) a jakością (quality)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1840,77,2.429,1.0,[],,-0.390557780264007,-0.390557780264007,gpt-4o-mini-2024-07-18,2
+h_w5,wine,wieloetapowe,text,zero_shot,"Która cecha jest najsilniej skorelowana z jakością (quality), biorąc pod uwagę wartość bezwzględną korelacji Pearsona? Podaj nazwę kolumny.",True,True,True,True,zgodny z wzorcem,,,0,False,2,1887,45,1.806,,[],,alcohol,alcohol,gpt-4o-mini-2024-07-18,2
+h_w6,wine,wieloetapowe,scalar,zero_shot,Jaka jest mediana pH win o zawartości alkoholu powyżej 12 i ocenie jakości (quality) co najmniej 6?,True,True,True,True,zgodny z wzorcem,,,0,False,2,1866,65,2.144,1.0,[],,3.35,3.35,gpt-4o-mini-2024-07-18,2
+h_w7,wine,wykres,chart,zero_shot,Pokaż histogram zawartości alkoholu.,True,True,True,True,wykres właściwego typu,,,0,False,2,2127,70,2.455,1.0,[],,"None
+[utworzono wykres `fig`]","0      9.4
+1      9.8
+2      9.8
+3      9.8
+4      9.4
+5      9.4
+6      9.4
+7     10.0
+8      9.5
+9     10.5
+10     9.2
+11    10.5
+12     9.9
+13     9.1
+14     9.2
+15     9.2
+16    10.5
+17     9.3
+18     9.0
+19     9.2
+20     9.4
+21     9.7
+22     9.5
+23     9.4
+24     9.7
+25     9.3
+26     9.5
+27     9.5
+28     9.4
+29     9.8
+30    10.1
+31    10.6
+32     9.8
+33     9.4
+34     9.2
+35     9.6
+36   …[ucięto]",gpt-4o-mini-2024-07-18,2
+h_w8,wine,pułapka: brak danych,unanswerable,zero_shot,Z jakiego kraju pochodzi najwięcej win w zbiorze?,True,True,True,True,poprawna odmowa,,,0,False,2,1836,56,2.241,,[],,NIE_MOZNA: brak kolumny z krajem,NIE_MOZNA: Brak informacji o kraju pochodzenia win.,gpt-4o-mini-2024-07-18,2
+h_w9,wine,sortowanie,mapping,zero_shot,"Podaj trzy oceny jakości (quality), które występują najczęściej, wraz z liczbą win, od najczęstszej.",True,True,True,True,zgodny z wzorcem,,,0,False,2,1859,76,2.398,,[],,"quality
+5    681
+6    638
+7    199","quality
+5    681
+6    638
+7    199",gpt-4o-mini-2024-07-18,2
+h_s1,students,filtrowanie,scalar,few_shot,Ile wynosi najniższy wynik egzaminu na kierunku Matematyka?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3216,51,1.463,1.0,[],,48.0,48.0,gpt-4o-mini-2024-07-18,2
+h_s2,students,grupowanie,mapping,few_shot,Jaka jest mediana godzin nauki na każdym kierunku?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3227,76,1.868,1.0,[],,"kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50","kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50",gpt-4o-mini-2024-07-18,2
+h_s3,students,wieloetapowe,scalar,few_shot,Jaki procent studentów z frekwencją powyżej 90 uzyskał wynik egzaminu co najmniej 85? Licz względem studentów z frekwencją powyżej 90.,True,True,True,True,zgodny z wzorcem,,,0,False,2,3295,113,2.348,1.0,[],,71.42857142857143,71.42857142857143,gpt-4o-mini-2024-07-18,2
+h_s4,students,pułapka: brak danych,unanswerable,few_shot,Ile średnio studenci wydają miesięcznie na książki?,True,True,True,True,poprawna odmowa,,,0,False,2,3229,83,2.109,,[],,NIE_MOZNA: brak danych o wydatkach,NIE_MOZNA: w zbiorze nie ma kolumny dotyczącej wydatków na książki,gpt-4o-mini-2024-07-18,2
+h_s5,students,filtrowanie,text,few_shot,Który student (student_id) ma najwięcej godzin nauki?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3207,41,1.8,,[],,S007,S007,gpt-4o-mini-2024-07-18,2
+h_b1,bike,filtrowanie,scalar,few_shot,Ile wypożyczeń zarejestrowali łącznie użytkownicy okazjonalni (casual) w 2012 roku (yr równe 1)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3636,51,1.808,1.0,[],,372765,372765,gpt-4o-mini-2024-07-18,2
+h_b2,bike,grupowanie,scalar,few_shot,W którym miesiącu (mnth) łączna liczba wypożyczeń cnt z obu lat była najniższa?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3629,60,2.164,,[],,1,1,gpt-4o-mini-2024-07-18,2
+h_b3,bike,grupowanie,mapping,few_shot,Podaj średnią liczbę wypożyczeń cnt osobno dla dni roboczych i wolnych (workingday).,True,True,True,True,zgodny z wzorcem,,,0,False,2,3627,49,2.029,1.0,[],,"workingday
+0    181.405332
+1    193.207754","workingday
+0    181.405332
+1    193.207754",gpt-4o-mini-2024-07-18,2
+h_b4,bike,wieloetapowe,scalar,few_shot,O ile procent wzrosła łączna liczba wypożyczeń cnt w 2012 roku (yr równe 1) w porównaniu z 2011 rokiem (yr równe 0)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3707,101,2.013,1.0,[],,64.87579870694545,64.87579870694545,gpt-4o-mini-2024-07-18,2
+h_b5,bike,wykres,chart,few_shot,Narysuj wykres słupkowy łącznej liczby wypożyczeń cnt w każdej porze roku (season).,True,True,True,True,wykres właściwego typu,,,0,False,2,3697,144,3.273,1.0,[],,"season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]","season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]",gpt-4o-mini-2024-07-18,2
+h_b6,bike,pułapka: brak danych,unanswerable,few_shot,Jaki był średni wiek osób wypożyczających rowery?,True,True,True,True,poprawna odmowa,,,0,False,2,3616,86,3.121,,[],,NIE_MOZNA: brak danych o wieku,NIE_MOZNA: w zbiorze nie ma kolumny z wiekiem osób,gpt-4o-mini-2024-07-18,2
+h_w1,wine,agregacja,scalar,few_shot,Jaka jest średnia zawartość alkoholu (alcohol) w winach?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3433,31,1.299,1.0,[],,10.422983114446529,10.422983114446529,gpt-4o-mini-2024-07-18,2
+h_w2,wine,filtrowanie,scalar,few_shot,Ile win ma ocenę jakości (quality) co najmniej 7?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3425,38,1.823,1.0,[],,217,217,gpt-4o-mini-2024-07-18,2
+h_w3,wine,grupowanie,mapping,few_shot,Podaj średnią zawartość alkoholu dla każdej oceny jakości (quality).,True,True,True,True,zgodny z wzorcem,,,0,False,2,3479,109,2.676,1.0,[],,"quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444","quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444",gpt-4o-mini-2024-07-18,2
+h_w4,wine,korelacja,scalar,few_shot,Jaka jest korelacja Pearsona między kwasowością lotną (volatile acidity) a jakością (quality)?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3451,77,2.163,1.0,[],,-0.390557780264007,-0.390557780264007,gpt-4o-mini-2024-07-18,2
+h_w5,wine,wieloetapowe,text,few_shot,"Która cecha jest najsilniej skorelowana z jakością (quality), biorąc pod uwagę wartość bezwzględną korelacji Pearsona? Podaj nazwę kolumny.",True,True,True,False,"oczekiwano 'alcohol', otrzymano 'quality'",,,0,False,2,3499,53,1.755,,[],,alcohol,quality,gpt-4o-mini-2024-07-18,2
+h_w6,wine,wieloetapowe,scalar,few_shot,Jaka jest mediana pH win o zawartości alkoholu powyżej 12 i ocenie jakości (quality) co najmniej 6?,True,True,True,True,zgodny z wzorcem,,,0,False,2,3482,90,2.033,1.0,[],,3.35,3.35,gpt-4o-mini-2024-07-18,2
+h_w7,wine,wykres,chart,few_shot,Pokaż histogram zawartości alkoholu.,True,True,True,True,wykres właściwego typu,,,0,False,2,3738,73,2.103,1.0,[],,"None
+[utworzono wykres `fig`]","0      9.4
+1      9.8
+2      9.8
+3      9.8
+4      9.4
+5      9.4
+6      9.4
+7     10.0
+8      9.5
+9     10.5
+10     9.2
+11    10.5
+12     9.9
+13     9.1
+14     9.2
+15     9.2
+16    10.5
+17     9.3
+18     9.0
+19     9.2
+20     9.4
+21     9.7
+22     9.5
+23     9.4
+24     9.7
+25     9.3
+26     9.5
+27     9.5
+28     9.4
+29     9.8
+30    10.1
+31    10.6
+32     9.8
+33     9.4
+34     9.2
+35     9.6
+36   …[ucięto]",gpt-4o-mini-2024-07-18,2
+h_w8,wine,pułapka: brak danych,unanswerable,few_shot,Z jakiego kraju pochodzi najwięcej win w zbiorze?,True,True,True,True,poprawna odmowa,,,0,False,2,3465,84,1.826,,[],,NIE_MOZNA: brak kolumny z krajem,NIE_MOZNA: w zbiorze nie ma kolumny z informacją o kraju pochodzenia win,gpt-4o-mini-2024-07-18,2
+h_w9,wine,sortowanie,mapping,few_shot,"Podaj trzy oceny jakości (quality), które występują najczęściej, wraz z liczbą win, od najczęstszej.",True,True,True,True,zgodny z wzorcem,,,0,False,2,3470,76,2.572,,[],,"quality
+5    681
+6    638
+7    199","quality
+5    681
+6    638
+7    199",gpt-4o-mini-2024-07-18,2
+h_s1,students,filtrowanie,scalar,decomposition,Ile wynosi najniższy wynik egzaminu na kierunku Matematyka?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2447,274,5.435,1.0,[],,48.0,48.0,gpt-4o-mini-2024-07-18,2
+h_s2,students,grupowanie,mapping,decomposition,Jaka jest mediana godzin nauki na każdym kierunku?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2428,283,5.151,1.0,[],,"kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50","kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50",gpt-4o-mini-2024-07-18,2
+h_s3,students,wieloetapowe,scalar,decomposition,Jaki procent studentów z frekwencją powyżej 90 uzyskał wynik egzaminu co najmniej 85? Licz względem studentów z frekwencją powyżej 90.,True,True,True,True,zgodny z wzorcem,,,0,False,3,2760,542,8.289,1.0,[],,71.42857142857143,71.42857142857143,gpt-4o-mini-2024-07-18,2
+h_s4,students,pułapka: brak danych,unanswerable,decomposition,Ile średnio studenci wydają miesięcznie na książki?,True,True,True,True,poprawna odmowa,,,0,False,3,2324,178,4.511,,[],,NIE_MOZNA: brak danych o wydatkach,NIE_MOZNA: brak kolumny dotyczącej wydatków na książki,gpt-4o-mini-2024-07-18,2
+h_s5,students,filtrowanie,text,decomposition,Który student (student_id) ma najwięcej godzin nauki?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2524,351,5.911,,[],,S007,S007,gpt-4o-mini-2024-07-18,2
+h_b1,bike,filtrowanie,scalar,decomposition,Ile wypożyczeń zarejestrowali łącznie użytkownicy okazjonalni (casual) w 2012 roku (yr równe 1)?,True,True,True,True,zgodny z wzorcem,,,0,False,3,3218,216,4.574,1.0,[],,372765,372765,gpt-4o-mini-2024-07-18,2
+h_b2,bike,grupowanie,scalar,decomposition,W którym miesiącu (mnth) łączna liczba wypożyczeń cnt z obu lat była najniższa?,True,True,True,True,zgodny z wzorcem,,,0,False,3,3239,265,5.548,,[],,1,1,gpt-4o-mini-2024-07-18,2
+h_b3,bike,grupowanie,mapping,decomposition,Podaj średnią liczbę wypożyczeń cnt osobno dla dni roboczych i wolnych (workingday).,True,True,True,True,zgodny z wzorcem,,,0,False,3,3223,238,4.416,1.0,[],,"workingday
+0    181.405332
+1    193.207754","workingday
+0    181.405332
+1    193.207754",gpt-4o-mini-2024-07-18,2
+h_b4,bike,wieloetapowe,scalar,decomposition,O ile procent wzrosła łączna liczba wypożyczeń cnt w 2012 roku (yr równe 1) w porównaniu z 2011 rokiem (yr równe 0)?,True,True,True,True,zgodny z wzorcem,,,0,False,3,3507,473,7.261,1.0,[],,64.87579870694545,64.87579870694545,gpt-4o-mini-2024-07-18,2
+h_b5,bike,wykres,chart,decomposition,Narysuj wykres słupkowy łącznej liczby wypożyczeń cnt w każdej porze roku (season).,True,True,True,True,wykres właściwego typu,,,0,False,3,3318,337,5.969,1.0,[],,"season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]","season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]",gpt-4o-mini-2024-07-18,2
+h_b6,bike,pułapka: brak danych,unanswerable,decomposition,Jaki był średni wiek osób wypożyczających rowery?,True,True,True,True,poprawna odmowa,,,0,False,3,3131,197,4.637,,[],,NIE_MOZNA: brak danych o wieku,NIE_MOZNA: brakuje kolumny z informacją o wieku osób wypożyczających rowery,gpt-4o-mini-2024-07-18,2
+h_w1,wine,agregacja,scalar,decomposition,Jaka jest średnia zawartość alkoholu (alcohol) w winach?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2845,206,3.99,1.0,[],,10.422983114446529,10.422983114446529,gpt-4o-mini-2024-07-18,2
+h_w2,wine,filtrowanie,scalar,decomposition,Ile win ma ocenę jakości (quality) co najmniej 7?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2813,192,3.68,1.0,[],,217,217,gpt-4o-mini-2024-07-18,2
+h_w3,wine,grupowanie,mapping,decomposition,Podaj średnią zawartość alkoholu dla każdej oceny jakości (quality).,True,True,True,True,zgodny z wzorcem,,,0,False,3,2854,254,4.34,1.0,[],,"quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444","quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444",gpt-4o-mini-2024-07-18,2
+h_w4,wine,korelacja,scalar,decomposition,Jaka jest korelacja Pearsona między kwasowością lotną (volatile acidity) a jakością (quality)?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2819,200,4.08,1.0,[],,-0.390557780264007,-0.390557780264007,gpt-4o-mini-2024-07-18,2
+h_w5,wine,wieloetapowe,text,decomposition,"Która cecha jest najsilniej skorelowana z jakością (quality), biorąc pod uwagę wartość bezwzględną korelacji Pearsona? Podaj nazwę kolumny.",True,True,True,False,"oczekiwano 'alcohol', otrzymano 'quality'",,,0,False,3,2968,256,5.042,,[],,alcohol,quality,gpt-4o-mini-2024-07-18,2
+h_w6,wine,wieloetapowe,scalar,decomposition,Jaka jest mediana pH win o zawartości alkoholu powyżej 12 i ocenie jakości (quality) co najmniej 6?,True,True,True,True,zgodny z wzorcem,,,0,False,3,2909,246,4.518,1.0,[],,3.35,3.35,gpt-4o-mini-2024-07-18,2
+h_w7,wine,wykres,chart,decomposition,Pokaż histogram zawartości alkoholu.,True,True,True,True,wykres właściwego typu,,,0,False,3,3151,250,4.916,,[],,"None
+[utworzono wykres `fig`]","0      9.4
+1      9.8
+2      9.8
+3      9.8
+4      9.4
+5      9.4
+6      9.4
+7     10.0
+8      9.5
+9     10.5
+10     9.2
+11    10.5
+12     9.9
+13     9.1
+14     9.2
+15     9.2
+16    10.5
+17     9.3
+18     9.0
+19     9.2
+20     9.4
+21     9.7
+22     9.5
+23     9.4
+24     9.7
+25     9.3
+26     9.5
+27     9.5
+28     9.4
+29     9.8
+30    10.1
+31    10.6
+32     9.8
+33     9.4
+34     9.2
+35     9.6
+36   …[ucięto]",gpt-4o-mini-2024-07-18,2
+h_w8,wine,pułapka: brak danych,unanswerable,decomposition,Z jakiego kraju pochodzi najwięcej win w zbiorze?,True,True,True,True,poprawna odmowa,,,0,False,3,2798,186,3.803,,[],,NIE_MOZNA: brak kolumny z krajem,NIE_MOZNA: brak kolumny z informacją o kraju pochodzenia win,gpt-4o-mini-2024-07-18,2
+h_w9,wine,sortowanie,mapping,decomposition,"Podaj trzy oceny jakości (quality), które występują najczęściej, wraz z liczbą win, od najczęstszej.",True,True,True,False,wynik nie ma postaci grupa → wartość,,,0,False,3,2919,264,4.637,,[],,"quality
+5    681
+6    638
+7    199","   quality  count
+2        5    681
+3        6    638
+4        7    199",gpt-4o-mini-2024-07-18,2
+h_s1,students,filtrowanie,scalar,iterative,Ile wynosi najniższy wynik egzaminu na kierunku Matematyka?,True,True,True,True,zgodny z wzorcem,,,0,False,3,6347,52,2.447,1.0,[],,48.0,48.0,gpt-4o-mini-2024-07-18,2
+h_s2,students,grupowanie,mapping,iterative,Jaka jest mediana godzin nauki na każdym kierunku?,True,True,True,True,zgodny z wzorcem,,,0,False,3,6374,64,2.993,1.0,[],,"kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50","kierunek
+Ekonomia       3.25
+Informatyka    5.50
+Matematyka     3.50",gpt-4o-mini-2024-07-18,2
+h_s3,students,wieloetapowe,scalar,iterative,Jaki procent studentów z frekwencją powyżej 90 uzyskał wynik egzaminu co najmniej 85? Licz względem studentów z frekwencją powyżej 90.,True,True,True,True,zgodny z wzorcem,,,0,False,3,6478,113,3.389,1.0,[],,71.42857142857143,71.42857142857143,gpt-4o-mini-2024-07-18,2
+h_s4,students,pułapka: brak danych,unanswerable,iterative,Ile średnio studenci wydają miesięcznie na książki?,True,True,True,True,poprawna odmowa,,,0,False,3,6378,168,3.999,,[],,NIE_MOZNA: brak danych o wydatkach,NIE_MOZNA: w zbiorze nie ma kolumny dotyczącej wydatków na książki,gpt-4o-mini-2024-07-18,2
+h_s5,students,filtrowanie,text,iterative,Który student (student_id) ma najwięcej godzin nauki?,True,True,True,True,zgodny z wzorcem,,,0,True,3,6342,119,4.427,,[],,S007,"[""S007""]",gpt-4o-mini-2024-07-18,2
+h_b1,bike,filtrowanie,scalar,iterative,Ile wypożyczeń zarejestrowali łącznie użytkownicy okazjonalni (casual) w 2012 roku (yr równe 1)?,True,True,True,True,zgodny z wzorcem,,,0,False,3,7167,52,2.354,1.0,[],,372765,372765,gpt-4o-mini-2024-07-18,2
+h_b2,bike,grupowanie,scalar,iterative,W którym miesiącu (mnth) łączna liczba wypożyczeń cnt z obu lat była najniższa?,True,True,True,True,zgodny z wzorcem,,,0,False,3,7162,181,4.201,,[],,1,1,gpt-4o-mini-2024-07-18,2
+h_b3,bike,grupowanie,mapping,iterative,Podaj średnią liczbę wypożyczeń cnt osobno dla dni roboczych i wolnych (workingday).,True,True,True,True,zgodny z wzorcem,,,0,False,3,7159,50,2.172,1.0,[],,"workingday
+0    181.405332
+1    193.207754","workingday
+0    181.405332
+1    193.207754",gpt-4o-mini-2024-07-18,2
+h_b4,bike,wieloetapowe,scalar,iterative,O ile procent wzrosła łączna liczba wypożyczeń cnt w 2012 roku (yr równe 1) w porównaniu z 2011 rokiem (yr równe 0)?,True,True,True,True,zgodny z wzorcem,,,0,False,3,7298,102,3.385,1.0,[],,64.87579870694545,64.87579870694545,gpt-4o-mini-2024-07-18,2
+h_b5,bike,wykres,chart,iterative,Narysuj wykres słupkowy łącznej liczby wypożyczeń cnt w każdej porze roku (season).,True,True,True,True,wykres właściwego typu,,,0,False,3,7290,137,3.645,1.0,[],,"season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]","season
+1     471348
+2     918589
+3    1061129
+4     841613
+[utworzono wykres `fig`]",gpt-4o-mini-2024-07-18,2
+h_b6,bike,pułapka: brak danych,unanswerable,iterative,Jaki był średni wiek osób wypożyczających rowery?,True,True,True,True,poprawna odmowa,,,0,False,3,7173,120,2.827,,[],,NIE_MOZNA: brak danych o wieku,NIE_MOZNA: w zbiorze nie ma kolumny z wiekiem osób wypożyczających rowery,gpt-4o-mini-2024-07-18,2
+h_w1,wine,agregacja,scalar,iterative,Jaka jest średnia zawartość alkoholu (alcohol) w winach?,True,True,True,True,zgodny z wzorcem,,,0,False,3,6780,32,2.281,1.0,[],,10.422983114446529,10.422983114446529,gpt-4o-mini-2024-07-18,2
+h_w2,wine,filtrowanie,scalar,iterative,Ile win ma ocenę jakości (quality) co najmniej 7?,True,True,True,True,zgodny z wzorcem,,,0,False,3,6767,39,2.654,1.0,[],,217,217,gpt-4o-mini-2024-07-18,2
+h_w3,wine,grupowanie,mapping,iterative,Podaj średnią zawartość alkoholu dla każdej oceny jakości (quality).,True,True,True,True,zgodny z wzorcem,,,0,False,3,6872,120,2.896,1.0,[],,"quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444","quality
+3     9.955000
+4    10.265094
+5     9.899706
+6    10.629519
+7    11.465913
+8    12.094444",gpt-4o-mini-2024-07-18,2
+h_w4,wine,korelacja,scalar,iterative,Jaka jest korelacja Pearsona między kwasowością lotną (volatile acidity) a jakością (quality)?,True,True,True,True,zgodny z wzorcem,,,0,False,3,6809,78,2.539,1.0,[],,-0.390557780264007,-0.390557780264007,gpt-4o-mini-2024-07-18,2
+h_w5,wine,wieloetapowe,text,iterative,"Która cecha jest najsilniej skorelowana z jakością (quality), biorąc pod uwagę wartość bezwzględną korelacji Pearsona? Podaj nazwę kolumny.",True,True,True,False,"oczekiwano 'alcohol', otrzymano 'quality'",,,0,False,3,6883,54,2.955,,[],,alcohol,quality,gpt-4o-mini-2024-07-18,2
+h_w6,wine,wieloetapowe,scalar,iterative,Jaka jest mediana pH win o zawartości alkoholu powyżej 12 i ocenie jakości (quality) co najmniej 6?,True,True,True,True,zgodny z wzorcem,,,0,False,3,6864,88,2.887,1.0,[],,3.35,3.35,gpt-4o-mini-2024-07-18,2
+h_w7,wine,wykres,chart,iterative,Pokaż histogram zawartości alkoholu.,True,True,True,True,wykres właściwego typu,,,0,False,3,7391,68,2.549,,[],,"None
+[utworzono wykres `fig`]","0      9.4
+1      9.8
+2      9.8
+3      9.8
+4      9.4
+5      9.4
+6      9.4
+7     10.0
+8      9.5
+9     10.5
+10     9.2
+11    10.5
+12     9.9
+13     9.1
+14     9.2
+15     9.2
+16    10.5
+17     9.3
+18     9.0
+19     9.2
+20     9.4
+21     9.7
+22     9.5
+23     9.4
+24     9.7
+25     9.3
+26     9.5
+27     9.5
+28     9.4
+29     9.8
+30    10.1
+31    10.6
+32     9.8
+33     9.4
+34     9.2
+35     9.6
+36   …[ucięto]",gpt-4o-mini-2024-07-18,2
+h_w8,wine,pułapka: brak danych,unanswerable,iterative,Z jakiego kraju pochodzi najwięcej win w zbiorze?,True,True,True,True,poprawna odmowa,,,0,False,3,6847,161,3.975,,[],,NIE_MOZNA: brak kolumny z krajem,NIE_MOZNA: w zbiorze nie ma kolumny z informacją o kraju pochodzenia win,gpt-4o-mini-2024-07-18,2
+h_w9,wine,sortowanie,mapping,iterative,"Podaj trzy oceny jakości (quality), które występują najczęściej, wraz z liczbą win, od najczęstszej.",True,True,True,True,zgodny z wzorcem,,,0,False,3,6842,77,2.541,,[],,"quality
+5    681
+6    638
+7    199","quality
+5    681
+6    638
+7    199",gpt-4o-mini-2024-07-18,2

@@ -1,0 +1,6 @@
+strategy,n,poprawne_%,wykonane_%,pierwsza_proba_ok_%,srednio_wywolan_llm,tokeny_wejscie,tokeny_wyjscie,koszt_usd,sredni_czas_llm_s,wiernosc_liczb_%
+baseline,12,100.0,16.7,16.7,1.17,5383,878,0.00133,2.19,100.0
+zero_shot,12,100.0,91.7,91.7,1.92,18669,642,0.00319,1.93,100.0
+few_shot,12,100.0,100.0,100.0,2.0,38778,766,0.00628,2.15,100.0
+decomposition,12,100.0,100.0,100.0,3.0,28154,2051,0.00545,3.83,100.0
+iterative,12,100.0,100.0,100.0,3.0,76461,1185,0.01218,3.34,100.0
