@@ -57,7 +57,8 @@ def bar_chart(df: pd.DataFrame, category: str, value: str | None = None) -> go.F
         label = f"Średnia: {value}"
     if grouped.empty:
         raise VisualizationError("Brak kompletnych danych do wykresu słupkowego.")
-    fig = px.bar(grouped, x="category", y="result", labels={"category": category, "result": label})
+    fig = px.bar(grouped, x="category", y="result", labels={"category": category, "result": label},
+                 title=f"{label} według: {category}")
     fig.update_xaxes(type="category")
     return fig
 
@@ -111,7 +112,7 @@ def cluster_plot(data: pd.DataFrame, labels: pd.Series, x: str, y: str | None = 
         "x": f"{x} (po skalowaniu)",
         "y": f"{y} (po skalowaniu)" if y is not None else "Pozycja wiersza",
         "cluster": "Klaster",
-    }, title="Klastery K-Means", render_mode="webgl")
+    }, title="Klastry K-Means", render_mode="webgl")
 
 
 def _pca_variance_table(variance: pd.DataFrame) -> pd.DataFrame:

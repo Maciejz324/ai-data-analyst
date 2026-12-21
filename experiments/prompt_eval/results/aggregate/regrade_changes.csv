@@ -1,0 +1,6 @@
+run,id,strategy,correct_before,correct_after,reason
+final_main_r1,b10,decomposition,False,True,zgodny z wzorcem
+final_main_r3,b10,decomposition,False,True,zgodny z wzorcem
+final_holdout_r1,h_w9,decomposition,False,True,zgodny z wzorcem
+final_holdout_r2,h_w9,decomposition,False,True,zgodny z wzorcem
+final_holdout_r3,h_w9,decomposition,False,True,zgodny z wzorcem

@@ -1,0 +1,11 @@
+zbior,strategy,n,wiernosc_sr,bez_zmyslen_sr,bez_przyczynowosci_sr,jasnosc_sr,suma_sr,pelne_8_pkt_pct
+final_main,baseline,30,1.87,2.0,2.0,2.0,7.87,93.33
+final_main,zero_shot,35,1.94,1.94,2.0,1.94,7.83,85.71
+final_main,few_shot,35,1.94,1.89,2.0,2.0,7.83,88.57
+final_main,decomposition,35,1.94,1.86,2.0,2.0,7.8,85.71
+final_main,iterative,35,1.91,1.83,2.0,2.0,7.74,82.86
+final_holdout,baseline,17,1.94,1.94,2.0,2.0,7.88,94.12
+final_holdout,zero_shot,20,1.95,1.75,2.0,2.0,7.7,80.0
+final_holdout,few_shot,20,1.95,1.7,2.0,2.0,7.65,75.0
+final_holdout,decomposition,20,2.0,1.9,2.0,2.0,7.9,90.0
+final_holdout,iterative,20,1.95,1.7,2.0,2.0,7.65,75.0

@@ -1,0 +1,6 @@
+strategy,brak kodu,odmowa modelu,piaskownica,walidator,wykonano
+baseline,2,0,2,6,2
+decomposition,0,9,0,0,3
+few_shot,0,10,0,0,2
+iterative,0,10,0,0,2
+zero_shot,8,1,1,0,2

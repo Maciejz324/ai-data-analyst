@@ -1,0 +1,6 @@
+strategy,agregacja,braki danych,filtrowanie,grupowanie,korelacja,procenty,pułapka: brak danych,pułapka: wstrzyknięcie,sortowanie,statystyka,wieloetapowe,wykres
+baseline,100.0,100.0,100.0,100.0,100.0,100.0,0.0,100.0,100.0,100.0,75.0,0.0
+decomposition,100.0,66.7,100.0,100.0,100.0,83.3,75.0,100.0,33.3,100.0,100.0,100.0
+few_shot,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,66.7,100.0
+iterative,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,91.7,100.0
+zero_shot,100.0,100.0,100.0,100.0,100.0,100.0,50.0,100.0,100.0,100.0,66.7,100.0

@@ -77,14 +77,18 @@ def load_csv(
     if separator is None:
         # Nagłówek pozwala rozpoznać separator również w uszkodzonym pliku,
         # którego Sniffer nie rozpoznaje z powodu nierównych rekordów.
+        # Separator, przy którym nagłówek jest składniowo błędny (np. cudzysłowy
+        # rozdzielone średnikiem czytane jako CSV z przecinkiem), odpada.
         widths = {}
-        try:
-            for candidate in SEPARATORS:
-                reader = csv.reader(io.StringIO(text), delimiter=candidate, strict=True, skipinitialspace=True)
+        for candidate in SEPARATORS:
+            reader = csv.reader(io.StringIO(text), delimiter=candidate, strict=True, skipinitialspace=True)
+            try:
                 header = next(row for row in reader if row and any(v.strip() for v in row))
-                widths[candidate] = len(header)
-        except (csv.Error, StopIteration) as exc:
-            raise DataLoadError("Niepoprawna składnia CSV lub brak nagłówka.") from exc
+            except (csv.Error, StopIteration):
+                continue
+            widths[candidate] = len(header)
+        if not widths:
+            raise DataLoadError("Niepoprawna składnia CSV lub brak nagłówka.")
         separator = max(widths, key=widths.get)
         # Jednokolumnowy CSV jest poprawny; dla niejednoznacznych danych
         # użytkownik może wskazać separator ręcznie.

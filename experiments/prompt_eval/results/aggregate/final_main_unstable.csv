@@ -1,0 +1,7 @@
+id,strategy,1,2,3
+b10,decomposition,False,True,False
+b11,few_shot,False,True,True
+b11,iterative,False,True,True
+b11,zero_shot,True,True,False
+s07,decomposition,True,False,False
+s09,decomposition,True,False,True

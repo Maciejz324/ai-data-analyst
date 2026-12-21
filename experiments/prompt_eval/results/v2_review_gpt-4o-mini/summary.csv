@@ -1,0 +1,2 @@
+strategy,n,poprawne_%,wykonane_%,pierwsza_proba_ok_%,srednio_wywolan_llm,tokeny_wejscie,tokeny_wyjscie,koszt_usd,sredni_czas_llm_s,wiernosc_liczb_%
+iterative,35,100.0,100.0,100.0,3.0,216862,3950,0.0349,2.84,100.0

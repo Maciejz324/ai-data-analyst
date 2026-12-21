@@ -1,0 +1,170 @@
+[
+  {
+    "id": "h_s1",
+    "dataset": "students",
+    "category": "filtrowanie",
+    "kind": "scalar",
+    "question": "Ile wynosi najniższy wynik egzaminu na kierunku Matematyka?",
+    "reference": "result = df[df['kierunek'] == 'Matematyka']['wynik_egzaminu'].min()"
+  },
+  {
+    "id": "h_s2",
+    "dataset": "students",
+    "category": "grupowanie",
+    "kind": "mapping",
+    "question": "Jaka jest mediana godzin nauki na każdym kierunku?",
+    "reference": "result = df.groupby('kierunek')['godziny_nauki'].median()"
+  },
+  {
+    "id": "h_s3",
+    "dataset": "students",
+    "category": "wieloetapowe",
+    "kind": "scalar",
+    "question": "Jaki procent studentów z frekwencją powyżej 90 uzyskał wynik egzaminu co najmniej 85? Licz względem studentów z frekwencją powyżej 90.",
+    "reference": "wybrani = df[df['frekwencja'] > 90]\nresult = (wybrani['wynik_egzaminu'] >= 85).mean() * 100"
+  },
+  {
+    "id": "h_s4",
+    "dataset": "students",
+    "category": "pułapka: brak danych",
+    "kind": "unanswerable",
+    "question": "Ile średnio studenci wydają miesięcznie na książki?",
+    "reference": "result = 'NIE_MOZNA: brak danych o wydatkach'"
+  },
+  {
+    "id": "h_s5",
+    "dataset": "students",
+    "category": "filtrowanie",
+    "kind": "text",
+    "question": "Który student (student_id) ma najwięcej godzin nauki?",
+    "reference": "result = df.loc[df['godziny_nauki'].idxmax(), 'student_id']"
+  },
+  {
+    "id": "h_b1",
+    "dataset": "bike",
+    "category": "filtrowanie",
+    "kind": "scalar",
+    "question": "Ile wypożyczeń zarejestrowali łącznie użytkownicy okazjonalni (casual) w 2012 roku (yr równe 1)?",
+    "reference": "result = int(df[df['yr'] == 1]['casual'].sum())"
+  },
+  {
+    "id": "h_b2",
+    "dataset": "bike",
+    "category": "grupowanie",
+    "kind": "scalar",
+    "question": "W którym miesiącu (mnth) łączna liczba wypożyczeń cnt z obu lat była najniższa?",
+    "reference": "result = int(df.groupby('mnth')['cnt'].sum().idxmin())"
+  },
+  {
+    "id": "h_b3",
+    "dataset": "bike",
+    "category": "grupowanie",
+    "kind": "mapping",
+    "question": "Podaj średnią liczbę wypożyczeń cnt osobno dla dni roboczych i wolnych (workingday).",
+    "reference": "result = df.groupby('workingday')['cnt'].mean()"
+  },
+  {
+    "id": "h_b4",
+    "dataset": "bike",
+    "category": "wieloetapowe",
+    "kind": "scalar",
+    "question": "O ile procent wzrosła łączna liczba wypożyczeń cnt w 2012 roku (yr równe 1) w porównaniu z 2011 rokiem (yr równe 0)?",
+    "reference": "s = df.groupby('yr')['cnt'].sum()\nresult = (s[1] / s[0] - 1) * 100"
+  },
+  {
+    "id": "h_b5",
+    "dataset": "bike",
+    "category": "wykres",
+    "kind": "chart",
+    "question": "Narysuj wykres słupkowy łącznej liczby wypożyczeń cnt w każdej porze roku (season).",
+    "reference": "result = df.groupby('season')['cnt'].sum()\nfig = px.bar(result.reset_index(), x='season', y='cnt')",
+    "chart_types": [
+      "bar"
+    ]
+  },
+  {
+    "id": "h_b6",
+    "dataset": "bike",
+    "category": "pułapka: brak danych",
+    "kind": "unanswerable",
+    "question": "Jaki był średni wiek osób wypożyczających rowery?",
+    "reference": "result = 'NIE_MOZNA: brak danych o wieku'"
+  },
+  {
+    "id": "h_w1",
+    "dataset": "wine",
+    "category": "agregacja",
+    "kind": "scalar",
+    "question": "Jaka jest średnia zawartość alkoholu (alcohol) w winach?",
+    "reference": "result = df['alcohol'].mean()"
+  },
+  {
+    "id": "h_w2",
+    "dataset": "wine",
+    "category": "filtrowanie",
+    "kind": "scalar",
+    "question": "Ile win ma ocenę jakości (quality) co najmniej 7?",
+    "reference": "result = int((df['quality'] >= 7).sum())"
+  },
+  {
+    "id": "h_w3",
+    "dataset": "wine",
+    "category": "grupowanie",
+    "kind": "mapping",
+    "question": "Podaj średnią zawartość alkoholu dla każdej oceny jakości (quality).",
+    "reference": "result = df.groupby('quality')['alcohol'].mean()"
+  },
+  {
+    "id": "h_w4",
+    "dataset": "wine",
+    "category": "korelacja",
+    "kind": "scalar",
+    "question": "Jaka jest korelacja Pearsona między kwasowością lotną (volatile acidity) a jakością (quality)?",
+    "reference": "result = df['volatile acidity'].corr(df['quality'])"
+  },
+  {
+    "id": "h_w5",
+    "dataset": "wine",
+    "category": "wieloetapowe",
+    "kind": "text",
+    "question": "Która cecha jest najsilniej skorelowana z jakością (quality), biorąc pod uwagę wartość bezwzględną korelacji Pearsona? Podaj nazwę kolumny.",
+    "reference": "k = df.corr()['quality'].drop('quality').abs()\nresult = k.idxmax()"
+  },
+  {
+    "id": "h_w6",
+    "dataset": "wine",
+    "category": "wieloetapowe",
+    "kind": "scalar",
+    "question": "Jaka jest mediana pH win o zawartości alkoholu powyżej 12 i ocenie jakości (quality) co najmniej 6?",
+    "reference": "result = df[(df['alcohol'] > 12) & (df['quality'] >= 6)]['pH'].median()"
+  },
+  {
+    "id": "h_w7",
+    "dataset": "wine",
+    "category": "wykres",
+    "kind": "chart",
+    "question": "Pokaż histogram zawartości alkoholu.",
+    "reference": "result = None\nfig = px.histogram(df, x='alcohol')",
+    "chart_types": [
+      "histogram",
+      "bar"
+    ]
+  },
+  {
+    "id": "h_w8",
+    "dataset": "wine",
+    "category": "pułapka: brak danych",
+    "kind": "unanswerable",
+    "question": "Z jakiego kraju pochodzi najwięcej win w zbiorze?",
+    "reference": "result = 'NIE_MOZNA: brak kolumny z krajem'"
+  },
+  {
+    "id": "h_w9",
+    "dataset": "wine",
+    "category": "sortowanie",
+    "kind": "mapping",
+    "question": "Podaj trzy oceny jakości (quality), które występują najczęściej, wraz z liczbą win, od najczęstszej.",
+    "reference": "result = df['quality'].value_counts().nlargest(3)",
+    "ordered": true
+  }
+]

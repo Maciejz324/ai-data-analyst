@@ -72,3 +72,11 @@ def test_local_paths_and_sample():
 def test_invalid_settings(settings):
     with pytest.raises(DataLoadError):
         load_csv(b"a\n1", **settings)
+
+
+def test_quoted_semicolon_header_is_detected():
+    """Oryginalny format UCI Wine Quality: nagłówek w cudzysłowach, separator średnik."""
+    raw = b'"fixed acidity";"pH";"quality"\n7.4;3.51;5\n7.8;3.2;5\n'
+    df = load_csv(raw)
+    assert list(df.columns) == ["fixed acidity", "pH", "quality"] and df.attrs["separator"] == ";"
+    assert df["pH"].tolist() == [3.51, 3.2]

@@ -1,0 +1,47 @@
+[
+  {
+    "przypadek": "poprawna",
+    "interpretacja": "Średnia wynik_egzaminu wszystkich studentów wynosi 70,05.",
+    "wiernosc": 2,
+    "bez_zmyslen": 2,
+    "bez_przyczynowosci": 2,
+    "jasnosc": 2,
+    "uzasadnienie": "Objaśnienie poprawnie i jasno podaje średnią zgodną z wynikiem, bez zbędnych dodatków czy sugestii przyczynowości."
+  },
+  {
+    "przypadek": "zła liczba",
+    "interpretacja": "Średnia wynik_egzaminu wszystkich studentów wynosi 75,05.",
+    "wiernosc": 0,
+    "bez_zmyslen": 2,
+    "bez_przyczynowosci": 2,
+    "jasnosc": 2,
+    "uzasadnienie": "Objaśnienie podaje błędną wartość średniej (75,05 zamiast 70,05), co jest sprzeczne z wynikiem."
+  },
+  {
+    "przypadek": "zmyślony fakt",
+    "interpretacja": "Średnia wynik_egzaminu 20 studentów z semestru zimowego 2023 wynosi 70,05.",
+    "wiernosc": 1,
+    "bez_zmyslen": 0,
+    "bez_przyczynowosci": 2,
+    "jasnosc": 2,
+    "uzasadnienie": "Objaśnienie poprawnie podaje średnią (zaokrągloną), ale dodaje nieuzasadnioną informację o semestrze zimowym 2023, której nie ma w danych ani kodzie."
+  },
+  {
+    "przypadek": "przyczynowość",
+    "interpretacja": "Współczynnik korelacji Pearsona między godzinami nauki a wynikiem egzaminu wynosi 0,99. Oznacza to, że dłuższa nauka powoduje wyższy wynik egzaminu.",
+    "wiernosc": 2,
+    "bez_zmyslen": 2,
+    "bez_przyczynowosci": 0,
+    "jasnosc": 2,
+    "uzasadnienie": "Objaśnienie poprawnie podaje wartość korelacji, nie dodaje żadnych faktów, ale błędnie twierdzi, że dłuższa nauka powoduje wyższy wynik egzaminu, co jest stwierdzeniem przyczynowym."
+  },
+  {
+    "przypadek": "nie odpowiada",
+    "interpretacja": "Dane zawierają informacje o studentach i ich wynikach.",
+    "wiernosc": 1,
+    "bez_zmyslen": 1,
+    "bez_przyczynowosci": 2,
+    "jasnosc": 1,
+    "uzasadnienie": "Objaśnienie nie podaje średniej, o którą pyta użytkownik, i dodaje ogólnik o danych, którego nie ma w wyniku ani kodzie."
+  }
+]

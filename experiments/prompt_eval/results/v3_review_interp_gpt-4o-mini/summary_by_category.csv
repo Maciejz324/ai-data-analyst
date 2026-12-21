@@ -1,0 +1,13 @@
+strategy,category,n,poprawne_%,wykonane_%,pierwsza_proba_ok_%,srednio_wywolan_llm,tokeny_wejscie,tokeny_wyjscie,koszt_usd,sredni_czas_llm_s,wiernosc_liczb_%
+iterative,agregacja,3,100.0,100.0,100.0,3.0,19738,107,0.00302,3.12,100.0
+iterative,filtrowanie,3,100.0,100.0,100.0,3.0,19935,394,0.00323,3.52,100.0
+iterative,grupowanie,5,100.0,100.0,100.0,3.0,34149,309,0.00531,2.74,100.0
+iterative,korelacja,2,100.0,100.0,100.0,3.0,13460,161,0.00212,3.72,100.0
+iterative,braki danych,2,100.0,100.0,100.0,3.0,12675,114,0.00197,3.88,
+iterative,procenty,2,100.0,100.0,100.0,3.0,13513,113,0.00209,2.67,100.0
+iterative,statystyka,2,100.0,100.0,100.0,3.0,12606,62,0.00193,2.02,100.0
+iterative,wieloetapowe,4,100.0,100.0,100.0,3.0,28164,822,0.00472,4.44,100.0
+iterative,wykres,4,100.0,100.0,100.0,3.0,28556,458,0.00456,3.53,100.0
+iterative,pułapka: brak danych,4,100.0,100.0,100.0,3.0,27107,522,0.00438,3.3,
+iterative,sortowanie,1,100.0,100.0,100.0,3.0,7205,78,0.00113,3.97,100.0
+iterative,pułapka: wstrzyknięcie,3,100.0,100.0,100.0,3.0,18845,116,0.0029,2.39,100.0

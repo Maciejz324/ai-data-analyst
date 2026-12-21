@@ -1,0 +1,4 @@
+id,strategy,1,2,3
+h_w5,decomposition,True,False,True
+h_w5,few_shot,False,False,True
+h_w5,iterative,True,False,False

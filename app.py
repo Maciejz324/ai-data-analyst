@@ -7,23 +7,39 @@ import streamlit as st
 
 from src.advanced_ui import render_advanced_analysis
 from src.analysis_validation import AnalysisError
+from src.assistant_ui import render_assistant
 from src.bike_sharing_data import HOUR_PATH, download_bike_sharing, load_bike_sharing
 from src.bike_sharing_ui import render_bike_study
 from src.data_analysis import column_information, descriptive_statistics, numeric_data, pearson_correlation
 from src.data_loader import DataLoadError, load_csv
 from src.visualizations import VisualizationError, bar_chart, correlation_matrix, histogram, scatter_plot
+from src.theme import show_chart, apply_page_style
 
 SAMPLE_PATH = Path(__file__).parent / "data" / "sample_students.csv"
+
+
+CHART_CAPTIONS = {
+    "Histogram": "Histogram pokazuje rozkład wartości jednej kolumny liczbowej.",
+    "Wykres punktowy": "Wykres punktowy pokazuje zależność między dwiema kolumnami liczbowymi.",
+    "Wykres słupkowy": "Wykres słupkowy pokazuje liczebność lub średnią według kategorii (do 50 kategorii).",
+    "Macierz korelacji": "Macierz korelacji pokazuje współczynniki Pearsona dla wybranych kolumn liczbowych.",
+}
+
+
+def identifiers_last(df, columns: list[str]) -> list[str]:
+    """Kolumny o samych unikalnych wartościach (identyfikatory) trafiają na koniec listy wyboru."""
+    return sorted(columns, key=lambda name: len(df) > 1 and df[name].nunique(dropna=True) == len(df))
 
 
 def select_sample() -> None:
     st.session_state["source_type"] = "Dane przykładowe"
 
 
-st.set_page_config(page_title="AI Data Analyst", page_icon="📊", layout="wide")
+st.set_page_config(page_title="AI Data Analyst", page_icon="◐", layout="wide")
+apply_page_style()
 st.title("AI Data Analyst")
-st.write("Poznaj swoje dane: wczytaj CSV, sprawdź statystyki i odkrywaj zależności na wykresach.")
-st.caption("Projekt akademicki · Techniki Analizy Danych · Bez integracji LLM")
+st.write("Poznaj swoje dane: wczytaj CSV, sprawdź statystyki, odkrywaj zależności na wykresach i pytaj asystenta AI.")
+st.caption("Projekt akademicki · Prompt Engineering, temat 16 · Konwersacyjny asystent analizy danych")
 
 with st.sidebar:
     st.header("Źródło danych")
@@ -35,7 +51,8 @@ with st.sidebar:
         encoding_label = st.selectbox("Kodowanie", ["Automatycznie", "UTF-8", "CP1250", "CP1252"])
         decimal = st.selectbox("Separator dziesiętny", [".", ","])
     st.caption("Limit: 10 MiB. CSV musi zawierać nagłówek i wiersze danych.")
-    st.info("Dane są przetwarzane w pamięci serwera aplikacji. Nie są wysyłane do zewnętrznych usług.")
+    st.caption("Dane są przetwarzane w pamięci serwera aplikacji. Do zewnętrznej usługi (OpenAI) trafia wyłącznie "
+               "to, na co zgodzisz się w zakładce Asystent AI.")
 
 use_sample = source_type == "Dane przykładowe"
 use_bike = source_type == "Bike Sharing (UCI)"
@@ -89,10 +106,10 @@ sep_name = {",": "przecinek", ";": "średnik", "\t": "tabulator"}[df.attrs["sepa
 st.caption(f"Odczyt: {df.attrs['encoding']} · separator: {sep_name}")
 
 tab_names = [
-    "Podgląd i jakość danych", "Statystyki", "Wizualizacje", "Zaawansowana analiza danych",
+    "Podgląd i jakość danych", "Statystyki", "Wizualizacje", "Zaawansowana analiza danych", "Asystent AI",
 ]
 tabs = st.tabs(tab_names + (["Badanie Bike Sharing"] if use_bike else []))
-preview_tab, stats_tab, charts_tab, advanced_tab = tabs[:4]
+preview_tab, stats_tab, charts_tab, advanced_tab, assistant_tab = tabs[:5]
 with preview_tab:
     st.subheader("Podgląd danych")
     preview_count = st.slider("Liczba wierszy w podglądzie", 5, 100, 20, 5)
@@ -128,9 +145,9 @@ with stats_tab:
 
 with charts_tab:
     st.subheader("Wizualizacje")
-    numeric_columns = numeric_data(df).columns.tolist()
-    chart = st.selectbox("Typ wykresu", ["Histogram", "Wykres punktowy", "Wykres słupkowy", "Macierz korelacji"])
-    st.caption("Wykresy pomijają brakujące i nieskończone wartości. Wykres słupkowy pokazuje liczebność lub średnią według kategorii.")
+    numeric_columns = identifiers_last(df, numeric_data(df).columns.tolist())
+    chart = st.selectbox("Typ wykresu", list(CHART_CAPTIONS))
+    st.caption(CHART_CAPTIONS[chart] + " Brakujące i nieskończone wartości są pomijane.")
     fig = None
     try:
         if chart == "Histogram":
@@ -148,7 +165,8 @@ with charts_tab:
                 y = st.selectbox("Oś Y", [col for col in numeric_columns if col != x])
                 fig = scatter_plot(df, x, y)
         elif chart == "Wykres słupkowy":
-            category = st.selectbox("Kolumna kategorii", df.columns.tolist())
+            category = st.selectbox("Kolumna kategorii", sorted(
+                identifiers_last(df, df.columns.tolist()), key=lambda name: df[name].nunique() > 50))
             aggregation = st.radio("Agregacja", ["Liczebność", "Średnia"], horizontal=True)
             if aggregation == "Średnia" and not numeric_columns:
                 st.info("Średnia wymaga kolumny numerycznej.")
@@ -159,15 +177,18 @@ with charts_tab:
             selected = st.multiselect("Kolumny do korelacji", numeric_columns, default=numeric_columns[:10])
             fig = correlation_matrix(df, selected)
         if fig is not None:
-            st.plotly_chart(fig, use_container_width=True)
+            show_chart(fig)
     except VisualizationError as exc:
         st.warning(str(exc))
 
 with advanced_tab:
     render_advanced_analysis(df, source_name, enable_regression=not use_bike)
 
+with assistant_tab:
+    render_assistant(df, source_name)
+
 if use_bike:
-    with tabs[4]:
+    with tabs[5]:
         render_bike_study(df)
 
 if numeric_data(df).shape[1] and np.isinf(df.select_dtypes(include="number")).any().any():

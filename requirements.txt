@@ -1,7 +1,10 @@
 pandas>=2.2,<3.0
 numpy>=2.0,<3.0
 plotly>=6.0,<7.0
-streamlit>=1.45,<2.0
+streamlit>=1.50,<2.0
 pytest>=8.3,<9.0
 scikit-learn>=1.5,<2.0
 threadpoolctl>=3.5,<4.0
+
+openai>=1.50,<3.0
+scipy>=1.13,<2.0

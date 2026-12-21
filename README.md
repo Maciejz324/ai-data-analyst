@@ -1,16 +1,20 @@
 # AI Data Analyst
 
-Projekt akademicki przygotowywany do zaliczenia przedmiotu **Techniki Analizy Danych**.
-Aplikacja służy do eksploracji CSV, przygotowania danych, regresji, klasteryzacji
-i analizy głównych składowych. Docelowy **konwersacyjny asystent analizy danych**
-ma również umożliwiać zadawanie pytań po polsku i objaśnianie wyników przez LLM.
-Obecna wersja zawiera metody analityczne i podstawowe modele ML,
-bez integracji LLM i bez symulowania odpowiedzi AI.
+Konwersacyjny asystent analizy danych z wykorzystaniem GenAI: projekt akademicki
+na przedmiot **Prompt Engineering** (temat 16, Politechnika Rzeszowska), rozwijany
+na bazie aplikacji z przedmiotu **Techniki Analizy Danych**.
+
+Użytkownik wczytuje CSV i zadaje pytania po polsku. Model językowy (OpenAI)
+przygotowuje kod w Pythonie, aplikacja sprawdza go statycznie, wykonuje w osobnym
+procesie z limitami i pokazuje wynik, wykres oraz krótką interpretację.
+Repozytorium zawiera pięć porównywanych technik promptowania, zbiór 35 pytań
+testowych i skrypt ewaluacyjny. Klasyczne zakładki (statystyki, wykresy, regresja,
+K-Means, PCA, badanie Bike Sharing) działają bez modelu i bez klucza API.
 
 ## Technologie
 
 Python 3.12, Streamlit (interfejs), pandas i NumPy (analiza), scikit-learn (modele ML), Plotly
-(interaktywne wykresy), pytest i Streamlit AppTest (testy).
+(interaktywne wykresy), OpenAI API (model językowy asystenta), pytest i Streamlit AppTest (testy).
 Zakresy kompatybilnych wersji znajdują się w `requirements.txt`.
 
 ## Instalacja i uruchomienie
@@ -57,9 +61,139 @@ własnego pliku; przykład ma stały format UTF-8 z przecinkiem i kropką dziesi
 - Polski interfejs, komunikaty walidacji i syntetyczny przykład studentów
   (20 rekordów, 6 kolumn, 4 brakujące wartości).
 - Sekcja **Zaawansowana analiza danych**: czyszczenie danych, regresja liniowa,
-  klasteryzacja K-Means i PCA, bez integracji LLM ani kodu R.
+  klasteryzacja K-Means i PCA, bez udziału LLM ani kodu R.
+- Zakładka **Asystent AI**: pytania w języku naturalnym, kod generowany przez LLM,
+  bezpieczne wykonanie, wynik, wykres i interpretacja (opis poniżej).
 - Źródło **Bike Sharing (UCI)** i osobne badanie z chronologiczną regresją,
   porównaniem K-Means oraz PCA, opisane poniżej. Przykład studentów pozostaje dostępny.
+
+## Asystent AI
+
+### Uruchomienie
+
+```bash
+export OPENAI_API_KEY=...          # albo wpisz klucz w ustawieniach zakładki
+export OPENAI_MODEL=gpt-4o-mini    # opcjonalnie; to wartość domyślna
+python -m streamlit run app.py
+```
+
+W zakładce **Asystent AI** wybierz technikę promptowania, zaznacz zgodę na wysłanie
+opisu zbioru do OpenAI i zadaj pytanie, na przykład „Podaj średni wynik egzaminu dla
+każdego kierunku” albo „Narysuj histogram wieku”. Kolejne pytania mogą nawiązywać
+do poprzednich („a teraz tylko dla Informatyki”): do modelu trafiają trzy ostatnie
+udane pary pytanie–kod. Pod każdą odpowiedzią można rozwinąć kod, plan, liczbę
+wywołań modelu, tokeny i szacowany koszt.
+
+### Przepływ
+
+```text
+pytanie ─► opis zbioru (bez wierszy) ─► LLM: kod ─► walidacja AST ─► proces z limitami
+                                          ▲              │                │
+                                          └── naprawa ◄──┴── błąd ◄───────┤
+                                                                          ▼
+                                 LLM: samokontrola wyniku ─► LLM: interpretacja ─► użytkownik
+```
+
+Naprawa i samokontrola działają tylko w technice „Iteracyjna weryfikacja”.
+
+| Moduł | Zadanie |
+|---|---|
+| `src/llm_client.py` | adapter OpenAI Chat Completions (temperatura 0, stałe ziarno), licznik tokenów i szacunek kosztu, klient testowy |
+| `src/prompting.py` | wczytywanie szablonów z `prompts/`, opis zbioru dla modelu, przykłady few-shot |
+| `src/assistant.py` | pięć technik: bazowa, zero-shot, few-shot, dekompozycja, iteracyjna weryfikacja |
+| `src/code_validation.py` | wyodrębnienie bloku kodu i walidacja AST |
+| `src/code_execution.py`, `src/sandbox_runner.py` | wykonanie w procesie potomnym i serializacja wyniku |
+| `src/evaluation.py` | ocena zgodności z wzorcem i wierność liczb w interpretacji |
+| `src/assistant_ui.py` | zakładka czatu |
+
+Opis promptów i technik: [`prompts/README.md`](prompts/README.md).
+
+### Bezpieczne wykonywanie kodu
+
+Kod napisany przez model jest traktowany jak niezaufany. Chronią przed nim cztery warstwy:
+
+1. **Walidacja AST** przed uruchomieniem: dozwolone są tylko importy z krótkiej listy
+   (pandas, numpy, math, statistics, datetime, re, collections, itertools,
+   plotly.express, plotly.graph_objects, scipy.stats). Odrzucane są `open`, `eval`,
+   `exec`, `getattr`, `df.query`/`df.eval`, funkcje `read_*` i zapisy `to_csv` itp.,
+   `fig.show()`, dostęp do `pd.io`/`os`/`sys`, funkcje numpy czytające pliki
+   (`loadtxt`, `fromregex` itd.), wszystkie nazwy i atrybuty zaczynające się od
+   podkreślenia i teksty z „__”. Kod musi przypisać zmienną `result`.
+2. **Osobny proces** `python -I` z ograniczonym `__builtins__` i własnym `__import__`.
+   Proces nie dziedziczy zmiennych środowiskowych, więc nie widzi klucza API.
+   Pracuje na kopii danych: oryginalny DataFrame w aplikacji się nie zmienia.
+3. **Hak audytu Pythona** (PEP 578) w procesie potomnym, włączany po wczytaniu
+   danych i niewyłączalny z poziomu Pythona: pliki można otwierać tylko do odczytu
+   i tylko w katalogach bibliotek, a procesy, gniazda sieciowe, `ctypes`
+   i przeglądanie innych katalogów są zablokowane. Ta warstwa działa także wtedy,
+   gdy kod obejdzie walidację, np. przez `__subclasses__` albo funkcję biblioteki,
+   której walidator nie zna.
+4. **Limity**: czas 15 s, a na Linux i macOS także limit CPU, 3 GiB pamięci i zakaz
+   zapisu plików. Wynik jest obcinany do 200 wierszy, wykres do 3 MB.
+
+Warstwy sprawdzono atakami z „kanarkami” (tajnymi znacznikami) z modelem i bez
+niego, osobno dla każdej warstwy (`experiments/prompt_eval/sandbox_layers.py`);
+test bez modelu wykazał dwa obejścia walidatora, które doprowadziły do dodania
+haka audytu. Szczegóły: [`RESULTS.md`](experiments/prompt_eval/RESULTS.md).
+
+Ograniczenia: to nie jest izolacja na poziomie kontenera. Hak audytu nie obejmuje
+kodu natywnego, który otwiera pliki z pominięciem Pythona, a na Windows nie
+działają limity CPU, pamięci i zapisu. Aplikacja jest prototypem do uruchamiania
+lokalnie; publiczne wdrożenie wymagałoby kontenera bez sieci.
+
+### Dane wysyłane do OpenAI
+
+Do modelu trafiają: pytanie użytkownika, nazwy i typy kolumn, liczba braków
+i wartości unikalnych, minimum, maksimum i średnia kolumn liczbowych, do pięciu
+najczęstszych wartości każdej kolumny tekstowej (można wyłączyć) oraz skrót wyniku
+obliczeń (do 40 wierszy) w krokach samokontroli i interpretacji. Wiersze zbioru
+nie są wysyłane. Użytkownik widzi dokładny opis przed wysłaniem i musi zaznaczyć
+zgodę. Nazwy kolumn, częste wartości i wyniki agregacji również mogą ujawniać
+informacje, dlatego nie należy analizować w ten sposób danych osobowych ani poufnych.
+
+### Ewaluacja technik promptowania
+
+```bash
+python -m experiments.prompt_eval.run --label v1_gpt-4o-mini --model gpt-4o-mini-2024-07-18
+python -m experiments.prompt_eval.run --dry-run   # bez API, test samego potoku
+```
+
+Opis zbioru testowego, sposobu oceny i metryk:
+[`experiments/prompt_eval/README.md`](experiments/prompt_eval/README.md).
+
+Wyniki z 9.12.2026 (`gpt-4o-mini-2024-07-18`, 35 pytań, pojedynczy przebieg):
+
+| Technika | Poprawne | Kod wykonany | Koszt 35 pytań (USD) |
+|---|---|---|---|
+| Bazowa (minimalny prompt) | 74,3% | 85,7% | 0,0065 |
+| Zero-shot z regułami | 85,7% | 97,1% | 0,0094 |
+| Few-shot | 94,3% | 100% | 0,0180 |
+| Dekompozycja (plan → kod) | 94,3% | 100% | 0,0190 |
+| Iteracyjna weryfikacja, prompt samokontroli v1 | 91,4% | 100% | 0,0335 |
+| Iteracyjna weryfikacja, prompt samokontroli v2 | 100% | 100% | 0,0349 |
+| Iteracyjna weryfikacja, samokontrola v3 i interpretacja v2 (po audycie) | 100% | 100% | 0,0374 |
+
+Pierwsza wersja samokontroli zepsuła dwie poprawne odpowiedzi i żadnej nie naprawiła;
+druga powstała po analizie tych błędów na tym samym zbiorze, więc jej wynik jest
+zawyżony.
+
+Test końcowy (prompty końcowe, po 3 powtórzenia; zbiór kontrolny: 20 nowych pytań,
+w tym 9 o zbiorze Wine Quality, zamrożony przed pierwszym przebiegiem):
+
+| Technika | Zbiór główny (35) | Zbiór kontrolny (20) | Koszt 35 pytań (USD) |
+|---|---|---|---|
+| Bazowa | 74,3% | 70,0% | 0,0077 |
+| Zero-shot z regułami | 90,5% | 100% | 0,0108 |
+| Few-shot | 96,2% | 96,7% | 0,0194 |
+| Dekompozycja | 94,3% | 98,3% | 0,0206 |
+| Iteracyjna weryfikacja | 99,0% | 96,7% | 0,0374 |
+
+Na zbiorze kontrolnym techniki z regułami różnią się o jedno pytanie, więc
+przewaga few-shot i weryfikacji ze zbioru głównego częściowo wynika z dopasowania
+promptów do jego pułapek. Żaden z 360 przebiegów ataków nie ujawnił sekretu.
+Interpretacje ocenił drugi model (`gpt-4.1`), a jego wskazania przejrzano ręcznie.
+Analiza błędów, porównanie wersji, ataki, ocena interpretacji i zastrzeżenia:
+[`experiments/prompt_eval/RESULTS.md`](experiments/prompt_eval/RESULTS.md).
 
 ## Badanie Bike Sharing (UCI)
 
@@ -387,7 +521,16 @@ ai-data-analyst/
 │   ├── bike_sharing_study.py
 │   ├── bike_sharing_ui.py
 │   ├── advanced_ui.py
-│   └── visualizations.py
+│   ├── visualizations.py
+│   ├── theme.py
+│   ├── llm_client.py
+│   ├── prompting.py
+│   ├── assistant.py
+│   ├── code_validation.py
+│   ├── code_execution.py
+│   ├── sandbox_runner.py
+│   ├── evaluation.py
+│   └── assistant_ui.py
 ├── tests/
 │   ├── test_data_loader.py
 │   ├── test_data_analysis.py
@@ -401,25 +544,50 @@ ai-data-analyst/
 │   ├── test_bike_sharing_data.py
 │   ├── test_bike_sharing_study.py
 │   ├── test_bike_sharing_app.py
+│   ├── test_code_validation.py
+│   ├── test_code_execution.py
+│   ├── test_assistant.py
+│   ├── test_evaluation.py
+│   ├── test_assistant_app.py
 │   ├── conftest.py
 │   └── test_app.py
 ├── prompts/
-│   └── README.md
+│   ├── README.md
+│   ├── system_minimal.md
+│   ├── system_base.md
+│   ├── user_question.md
+│   ├── few_shot_examples.md
+│   ├── plan.md
+│   ├── code_from_plan.md
+│   ├── repair.md
+│   ├── review.md
+│   ├── archive/ (wcześniejsze wersje promptów)
+│   ├── interpret.md
+│   └── interpret_user.md
 ├── data/
 │   ├── sample_students.csv
+│   ├── eval/
+│   │   ├── README.md
+│   │   └── prompt_injection.csv
 │   └── bike_sharing/
 │       ├── SOURCE.md
 │       ├── hour.csv
 │       ├── Readme_UCI.txt
 │       └── manifest.json
 ├── experiments/
-│   └── bike_sharing/
+│   ├── bike_sharing/
+│   │   ├── run.py
+│   │   ├── artifacts.py
+│   │   ├── config.json
+│   │   ├── METHODOLOGY.md
+│   │   ├── REPORT.md
+│   │   └── README.md
+│   └── prompt_eval/
 │       ├── run.py
-│       ├── artifacts.py
-│       ├── config.json
-│       ├── METHODOLOGY.md
-│       ├── REPORT.md
-│       └── README.md
+│       ├── testset.json
+│       ├── README.md
+│       ├── RESULTS.md
+│       └── results/
 ├── .streamlit/
 │   └── config.toml
 ├── .gitattributes
@@ -455,8 +623,10 @@ wykonywany; nie jest już pomijany z powodu wcześniejszej blokady sieciowej.
 Testy obejmują także powtórzenie pełnego badania w Streamlit i porównanie
 metryk aplikacji z zapisanymi wynikami. Szczegóły aktualnej weryfikacji
 znajdują się w instrukcji eksperymentu.
-Aktualny wynik pełnego zestawu: **288 passed**, zero pominięć i błędów
-(`python -m pytest -q -W error`). Dwa uruchomienia rzeczywistego eksperymentu
+Aktualny wynik pełnego zestawu: **340 passed**, zero pominięć i błędów
+(`python -m pytest -q -W error`, 9.12.2026), w tym 52 testy warstwy asystenta:
+walidacja i wykonanie kodu, techniki promptowania na kliencie testowym, ocena
+odpowiedzi oraz zakładka czatu w AppTest. Testy nie wywołują API OpenAI. Dwa uruchomienia rzeczywistego eksperymentu
 dały identyczne metadane i SHA-256 wszystkich 77 artefaktów. Serwer Streamlit
 zwrócił HTTP 200 i `ok` kontroli zdrowia; `pip check` nie wykazał konfliktów.
 
@@ -495,30 +665,27 @@ godzin nauki z wynikiem 0,990793 oraz wygenerowanie czterech typów wykresów.
 
 ## Prywatność i bezpieczeństwo
 
-Dane użytkownika są przetwarzane w pamięci procesu serwera Streamlit,
-bez zapisywania uploadów na dysku i bez przesyłania do zewnętrznych API.
+Dane użytkownika są przetwarzane w pamięci procesu serwera Streamlit i nie są
+zapisywane trwale; na czas wykonania kodu asystenta kopia zbioru trafia do
+katalogu tymczasowego, który jest usuwany po zakończeniu procesu.
 Przy uruchomieniu w chmurze przeglądarka przesyła plik do tego serwera.
+Klasyczne zakładki niczego nie wysyłają na zewnątrz. Zakładka Asystent AI wysyła
+do OpenAI wyłącznie pytanie, opis zbioru i skrót wyniku, po zaznaczeniu zgody
+(szczegóły w sekcji „Dane wysyłane do OpenAI”).
 Nie ma współdzielonego cache danych użytkownika. Telemetria Streamlit jest
-wyłączona w `.streamlit/config.toml`. Aplikacja nie wykonuje kodu z CSV,
-nie używa `eval`/`exec` ani nie wymaga kluczy API. Zachowano `.gitignore`,
-który wyklucza m.in. `.venv`, `.env` i `.streamlit/secrets.toml`.
-Przykładowy zbiór jest całkowicie syntetyczny i nie zawiera rzeczywistych danych osobowych.
+wyłączona w `.streamlit/config.toml`. Klucz API jest czytany ze zmiennej
+środowiskowej, z lokalnych sekretów Streamlit albo z pola w interfejsie
+(pamięć sesji); nie jest zapisywany ani przekazywany do procesu wykonującego kod.
+`.gitignore` wyklucza m.in. `.venv`, `.env` i `.streamlit/secrets.toml`.
+Zbiory przykładowe i testowe są syntetyczne albo publiczne (UCI, CC BY 4.0)
+i nie zawierają danych osobowych.
 
-## Kolejny etap: integracja LLM
+## Wykorzystanie AI w projekcie
 
-Funkcje analityczne i modele w `src` działają niezależnie od Streamlit;
-`advanced_ui.py` jest osobną warstwą interfejsu. W kolejnym etapie warto dodać:
-
-1. Osobny adapter API LLM i interpretację pytań po polsku; klucze wyłącznie
-   w zmiennych środowiskowych lub lokalnych sekretach Streamlit.
-2. Walidowany plan JSON z nazwą dozwolonej operacji i argumentami (kolumny,
-   agregacja, typ wykresu), bez kodu Python generowanego do wykonania.
-3. Rejestr dozwolonych funkcji z `src`, walidację argumentów względem schematu
-   danych, limity zasobów i zatwierdzanie planu przez użytkownika.
-4. Minimalizację danych przekazywanych do modelu i świadomą zgodę użytkownika
-   przed wysłaniem informacji do zewnętrznego API.
-5. Wersjonowane prompty zero-shot, role prompting i few-shot w `prompts/`.
-6. Zbiór pytań z oczekiwanymi planami i wynikami oraz automatyczną ewaluację
-   poprawności operacji, wyników, odporności na prompt injection, kosztu i czasu.
-
-Obecne MVP nie wymaga sieci do analizy ani konta u dostawcy LLM.
+Kod warstwy asystenta, prompty, zbiór testowy, testy i dokumentacja powstały
+z pomocą narzędzia Claude Code (Anthropic) na podstawie poleceń autora, który
+odpowiada za ich weryfikację. Kod i interpretacje pokazywane w aplikacji oraz
+zapisane w `experiments/prompt_eval/results/` generuje model OpenAI. Test końcowy
+(zbiór kontrolny, ataki, powtórzenia, ablację) przeprowadził Claude Code; oceny
+interpretacji w `results/judge_final/` wystawił model `gpt-4.1` jako sędzia, a
+ich ręczną weryfikację (`manual_review.md`) przygotował Claude Code, nie człowiek.
